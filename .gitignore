@@ -96,6 +96,8 @@ Thumbs.db
 .trash
 **/.trash
 **/.trash/**
+**/.trash_code
+**/.trash_code/**
 
 # Jupyter Notebook контрольные точки уже игнорируются правилом .*
 .ipynb_checkpoints/

@@ -5,6 +5,16 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
+# 1. ОШИБКА: файл лежит по пути scripts/check/test_rag_ollama.py, поэтому parents[1]
+#    указывает на папку scripts/, а не на корень репозитория. При прямом запуске
+#    `python scripts/check/test_rag_ollama.py` (без ручного PYTHONPATH) импорт
+#    `from src.rag.rag_service import answer` падает с ModuleNotFoundError: No module named 'src'.
+#    Нужно подниматься на уровень выше — parents[2].
+#    ИЗМЕНЯТЬ НАДО ТОЛЬКО В ТОМ СЛУЧАЕ, ЕСЛИ вы будете запускать этот проверочный
+#    скрипт для тестирования старого контура V1; на работу V2 и V3 он не влияет.
+#
+# 2. КОНЕЧНЫЙ КОД:
+# ROOT = Path(__file__).resolve().parents[2]
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))

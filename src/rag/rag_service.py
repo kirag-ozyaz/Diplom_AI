@@ -158,6 +158,21 @@ def answer(
             text_model = meta["text_model"]
             text_dim = meta.get("text_dim")
         else:
+            # 1. ОШИБКА: вызов select_text_model(cfg) сразу затирается следующей строкой
+            #    get_default_embedding_model() — из-за этого автовыбор/конфиг модели по GPU
+            #    не срабатывает, когда у коллекции нет метаданных (потеряно условие
+            #    if not text_model, как в src/preprocessing/Create_embeddings/query.py).
+            #    Если передать text_dim=None, MultimodalRAG сам подставит размерность
+            #    из embedding_config.json по имени модели.
+            #    ИЗМЕНЯТЬ НАДО ТОЛЬКО В ТОМ СЛУЧАЕ, ЕСЛИ планируется заново запускать
+            #    старый контур V1 (через src.rag.rag_service) или подключать его к боту/скриптам
+            #    при коллекции без метаданных; для работы V2 и V3 этот файл не используется.
+            #
+            # 2. КОНЕЧНЫЙ КОД:
+            # text_model, _ = select_text_model(cfg)
+            # text_dim = None
+            # if not text_model:
+            #     text_model, text_dim = get_default_embedding_model()
             text_model, _ = select_text_model(cfg)
             text_model, text_dim = get_default_embedding_model()
         rag = _open_rag(
