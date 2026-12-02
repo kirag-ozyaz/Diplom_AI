@@ -4,6 +4,7 @@ import json
 import math
 import re
 import sys
+import time
 from collections import Counter, defaultdict
 from pathlib import Path
 
@@ -21,8 +22,8 @@ DEFAULT = {'schema_version': 'v3-pipeline-1', 'project_root': '../..',
            'weights': {'bm25': 1.0, 'e5': 1.0, 'clip': 1.0},
            'bm25': {'k1': 1.5, 'b': 0.75, 'stemmer': 'snowball'},
            'exact_clause': {'enabled': True},
-           'rerank': {'model': 'BAAI/bge-reranker-v2-m3', 'window_chars': 1500,
-                      'window_overlap': 300, 'batch_size': 16}}
+           'rerank': {'model': 'BAAI/bge-reranker-v2-m3', 'max_length': 512, 'window_chars': 1500,
+                      'window_overlap': 300, 'batch_size': 8}}
 
 
 class V3Error(ValueError):
@@ -60,6 +61,8 @@ def load_v3_config(path=None):
     results = Path(c['results_dir'])
     c['_results'] = (results if results.is_absolute() else V3 / results).resolve()
     ensure(inside(c['_results'], V3), 'Результаты V3 пишутся только внутри папки V3')
+    c['_retrieval_results'] = c['_results'] / 'retrieval'
+    c['_logs'] = c['_results'] / 'logs'
     ensure(c['device'] in ('cuda', 'cpu') and c['clip_device'] in ('cuda', 'cpu'), 'device: cuda или cpu')
     ensure(type(c['search_depth']) is int and 1 <= c['search_depth'] <= c['candidate_depth'] <= 1000,
            'Нужно 1 <= search_depth <= candidate_depth <= 1000')
@@ -68,6 +71,7 @@ def load_v3_config(path=None):
            'Веса RRF только для bm25, e5, clip и не отрицательные')
     ensure(c['bm25']['stemmer'] in ('snowball', 'pymorphy', 'none'), 'stemmer: snowball, pymorphy или none')
     r = c['rerank']
+    ensure(int(r['max_length']) > 0, 'max_length должен быть > 0')
     ensure(0 <= r['window_overlap'] < r['window_chars'] or r['window_chars'] == 0, 'Перекрытие окон больше окна')
     return c
 
@@ -205,7 +209,10 @@ class HybridRetrieverV3:
         from retrieval_eval.backend import search, _encoder
         mode = {k: v for k, v in self.v2cfg['modes']['e5'].items() if k != 'rerank_model'}
         if self._e5 is None:
+            print(f"  [E5] Загрузка модели {mode['model']} ({self.cfg['device']})...", flush=True)
             self._e5 = _encoder(self.v2cfg, mode)
+        if len(questions) > 1:
+            print(f'  [E5] Векторный поиск в Milvus по {len(questions)} вопросам (limit={limit})...', flush=True)
         cfg = {**self.v2cfg, 'search_depth': limit, 'modes': {**self.v2cfg['modes'], 'e5': mode}}
         runs = search(cfg, 'e5', questions, self.chunks, self.manifest, client=self._client(), encoder=self._e5)
         ensure(len(runs) == len(questions), 'E5 вернул неполную выдачу')
@@ -224,7 +231,10 @@ class HybridRetrieverV3:
         ensure(int(client.get_collection_stats(collection_name=name)['row_count']) == len(assets), 'Неполная CLIP-коллекция')
         client.load_collection(collection_name=name)
         if self._clip is None:
+            print(f"  [CLIP] Загрузка модели {s.get('model', 'CLIP')} ({self.cfg['clip_device']})...", flush=True)
             self._clip = clip_encoder(cfg)
+        if len(questions) > 1:
+            print(f'  [CLIP] Поиск по изображениям в Milvus по {len(questions)} вопросам (limit={limit})...', flush=True)
         mode = {'normalize_embeddings': True, 'dimension': s['dimension']}
         out = {}
         for q in questions:
@@ -252,8 +262,11 @@ class HybridRetrieverV3:
         r = self.cfg['rerank']
         if self._reranker is None:
             from sentence_transformers import CrossEncoder
-            self._reranker = CrossEncoder(r['model'], device=self.cfg['device'],
+            print(f"  [BGE] Загрузка переранжировщика {r['model']} (max_length={r['max_length']}, batch_size={r['batch_size']}, device={self.cfg['device']})...", flush=True)
+            self._reranker = CrossEncoder(r['model'], max_length=int(r['max_length']),
+                                          device=self.cfg['device'],
                                           local_files_only=self.v2cfg['local_files_only'])
+            print('  [BGE] Модель загружена, начинаю переранжирование.', flush=True)
         size = r['window_chars'] if use_windows else 0
         pairs, owner = [], []
         for cid in ids:
@@ -280,7 +293,19 @@ class HybridRetrieverV3:
         if 'clip' in sources:
             pre['clip'] = self.run_clip_batch(questions, per_source)
         out = []
-        for q in questions:
+        total = len(questions)
+        t0 = time.monotonic()
+        if total > 1:
+            mode_desc = 'целые чанки' if 'fullchunk' in flags else f"окна {self.cfg['rerank']['window_chars']}"
+            stages = list(sources)
+            if len(sources) > 1:
+                stages.append('RRF')
+            if 'exact' in flags and self.cfg['exact_clause']['enabled']:
+                stages.append('exact')
+            if 'rerank' in flags:
+                stages.append(f'BGE ({mode_desc})')
+            print(f"  [{variant}] Старт обработки {total} вопросов: {' -> '.join(stages)} (cand={per_source})", flush=True)
+        for idx, q in enumerate(questions, 1):
             qid = str(q['id'])
             runs = {s: self.run_bm25(q['query'], per_source) if s == 'bm25' else pre[s][qid] for s in sources}
             fused = rrf(runs, self.cfg['weights'], self.cfg['rrf_k'])
@@ -297,6 +322,8 @@ class HybridRetrieverV3:
                        for n, c in enumerate(ids[:depth], 1)]
             out.append({'qid': qid, 'query': q['query'], 'question_revision': q.get('question_revision'),
                         'results': results, 'delivered_asset_ids': []})
+            if total > 1 and (idx % 20 == 0 or idx == total):
+                print(f'  [{variant}] {idx}/{total} ({time.monotonic() - t0:.1f} с)', flush=True)
         return out
 
     def search(self, query, variant='bm25_e5_clip+rerank+exact', limit=5):

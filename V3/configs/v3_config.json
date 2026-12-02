@@ -23,8 +23,9 @@
   },
   "rerank": {
     "model": "BAAI/bge-reranker-v2-m3",
+    "max_length": 512,
     "window_chars": 1500,
     "window_overlap": 300,
-    "batch_size": 16
+    "batch_size": 8
   }
 }

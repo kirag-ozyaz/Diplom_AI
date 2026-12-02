@@ -34,7 +34,9 @@ V3 - гибридный поиск по ПУЭ поверх корпуса и и
     docs/
       notebooks/                   - ноутбуки этапа 5
       *.docx                       - документы по стратегии
-    results/                       - результаты оценки (создаются при запуске)
+    results/                       - результаты по аналогии с V1/V2:
+      retrieval/                   - прогоны оценки поиска (<запуск>/<шаг>/)
+      logs/                        - логи консольного вывода прогонов
 ```
 
 Если расположение другое, путь к корню задаётся в `configs/v3_config.json`, ключ `project_root` (путь от папки `configs`, по умолчанию `../..`).
@@ -131,7 +133,7 @@ python scripts/v3_ask.py "Что сказано в п. 1.7.82?" --no-llm
 python -m unittest discover -s scripts/tests -t . -v
 ```
 
-Результаты: `V3/results/<запуск>/<шаг>/runs.json`, `metrics.json` и сводка `summary_all.csv` (разделитель «;», десятичная запятая).
+Результаты: `V3/results/retrieval/<запуск>/<шаг>/runs.json`, `metrics.json`, сводка `summary_all.csv` (разделитель «;», десятичная запятая) и лог `V3/results/logs/v3_evaluation_<запуск>.log`.
 
 ## 8. Контрольный прогон BM25
 

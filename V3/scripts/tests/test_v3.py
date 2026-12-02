@@ -120,6 +120,8 @@ class ConfigTest(unittest.TestCase):
     def test_load(self):
         c = load_v3_config(self.make())
         self.assertEqual(c['_results'], (V3 / 'results').resolve())
+        self.assertEqual(c['_retrieval_results'], (V3 / 'results/retrieval').resolve())
+        self.assertEqual(c['_logs'], (V3 / 'results/logs').resolve())
 
     def test_results_outside_v3(self):
         with self.assertRaises(V3Error):
