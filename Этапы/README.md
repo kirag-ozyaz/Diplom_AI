@@ -9,6 +9,7 @@
     ├── etap2/          Readme-2.md
     ├── etap3/          Readme-3 (ver. 4).ipynb
     ├── etap4/          Readme-4.md, Etap4_final.ipynb, Otchet_etap4_v3.docx
+    ├── etap5/          два ноутбука, отчёт DOCX, .План_работы/
     └── trash/          черновики и старые версии
 ```
 
