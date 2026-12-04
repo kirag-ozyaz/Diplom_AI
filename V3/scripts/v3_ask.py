@@ -6,6 +6,8 @@
     python scripts/v3_ask.py "..." --variant bm25_e5+rerank --top-k 5 --no-llm"""
 import argparse
 import json
+import os
+import signal
 import sys
 from pathlib import Path
 
@@ -46,11 +48,28 @@ def main(argv=None):
     args = get_parser().parse_args(argv)
     try:
         result = execute(args)
+    except KeyboardInterrupt:
+        print('\nОстановлено.')
+        return 130
     except V3Error as e:
         print(f'Ошибка V3: {e}')
         return 2
     return 1 if result.get('status') == 'error' else 0
 
 
+def _quiet_stop(_signum=None, _frame=None):
+    try:
+        print('\nОстановлено.', flush=True)
+    except Exception:
+        pass
+    os._exit(130)
+
+
 if __name__ == '__main__':
-    raise SystemExit(main())
+    signal.signal(signal.SIGINT, _quiet_stop)
+    if hasattr(signal, 'SIGBREAK'):
+        signal.signal(signal.SIGBREAK, _quiet_stop)
+    try:
+        raise SystemExit(main())
+    except KeyboardInterrupt:
+        _quiet_stop()

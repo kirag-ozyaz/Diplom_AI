@@ -78,6 +78,7 @@ chroma.sqlite3
 # Telegram
 *.session
 *.session-journal
+logs/bot/
 
 # Temporary files
 *.tmp

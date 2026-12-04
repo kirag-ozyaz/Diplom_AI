@@ -6,7 +6,10 @@ from retrieval_v3.hybrid_retriever import ensure
 PUE_SYSTEM_PROMPT = ('Ты эксперт-помощник по Правилам устройства электроустановок (ПУЭ). '
                      'Отвечай строго на основе предоставленного контекста. '
                      'Если ответа нет в контексте - явно сообщи об этом. '
-                     'Обязательно указывай точные номера пунктов ПУЭ из контекста.')
+                     'Обязательно указывай точные номера пунктов ПУЭ из контекста. '
+                     'Не используй LaTeX-разметку ($...$, \\(...\\), \\text{...}); '
+                     'формулы и обозначения пиши обычным текстом и Unicode-символами '
+                     '(например: TN, TN-C-S, U₀, ≤, ≥, ×, Ом, мм²).')
 
 
 class V3RAGPipeline:
@@ -20,9 +23,10 @@ class V3RAGPipeline:
                   for i, c in enumerate(chunks, 1)]
         prompt = 'Контекст из ПУЭ:\n' + '\n\n'.join(blocks) + f'\n\nВопрос пользователя: {query}\nОтвет:'
         payload = {'model': self.model_name, 'system': PUE_SYSTEM_PROMPT, 'prompt': prompt, 'stream': False,
+                   'keep_alive': '30m',
                    'options': {'temperature': 0.2, 'num_predict': 512, 'num_ctx': 8192}}
         try:
-            resp = requests.post(f'{self.ollama_url}/api/generate', json=payload, timeout=120)
+            resp = requests.post(f'{self.ollama_url}/api/generate', json=payload, timeout=(10, 300))
             resp.raise_for_status()
             answer = resp.json().get('response', '').strip()
         except (requests.RequestException, ValueError) as e:

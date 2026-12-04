@@ -352,15 +352,28 @@ python scripts\check\test_rag_ollama.py "Что такое нулевой защ
 
 ---
 
-## Шаг 9. Telegram-бот (заготовка)
+## Шаг 9. Telegram-бот (контур V3)
 
-RAG в боте **ещё не подключён** — бот отвечает заглушкой. Запуск для проверки каркаса:
+Бот — интерфейс над тем же сценарием, что `V3/scripts/v3_ask.py` и ноутбук 1: вопрос → `HybridRetrieverV3` → `V3RAGPipeline` (Ollama). Контур этапа 4 (`src/rag/rag_service.py`) **не** используется.
+
+**Перед запуском:** шаги 4 (Milvus) и 8 (Ollama, модель `qwen2.5:14b-instruct-q4_K_M`), коллекции `diplom_v2_e5` и `diplom_v2_clip`.
+
+Из **корня проекта**:
 
 ```powershell
-$env:TG_BOT_TOKEN = "ваш_токен_от_BotFather"
 pip install aiogram>=3.0
+$env:TG_BOT_TOKEN = "ваш_токен_от_BotFather"
+# при необходимости:
+# $env:MILVUS_HOST = "localhost"
+# $env:OLLAMA_HOST = "http://localhost:11434"
 python -m src.bot
 ```
+
+Токен **не** коммитить: файл `.env` в `.gitignore`. Допустимо положить `TG_BOT_TOKEN=...` в `.env` в корне или в `src/bot/.env`.
+
+Первый вопрос загружает E5, CLIP и BGE на GPU и может занять около минуты; далее — десятки секунд на поиск и генерацию. `/start` предупреждает об этом.
+
+Контрольные вопросы: «Какие испытания в п. 1.8.16?», «Что сказано в п. 1.7.82?», вопрос без номера пункта.
 
 ---
 
