@@ -21,7 +21,7 @@ def get_parser():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument('question')
     p.add_argument('--config', help='по умолчанию V3/configs/v3_config.json')
-    p.add_argument('--variant', default='bm25_e5_clip+rerank+exact')
+    p.add_argument('--variant', default='bm25_e5+rerank')
     p.add_argument('--top-k', type=int, default=5)
     p.add_argument('--no-llm', action='store_true', help='Только поиск, без ответа LLM')
     p.add_argument('--ollama-url', default='http://localhost:11434')

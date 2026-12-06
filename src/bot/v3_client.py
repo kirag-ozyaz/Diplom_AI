@@ -1,12 +1,12 @@
 # -*- coding: utf-8 -*-
-"""Клиент V3 для Telegram-бота: тот же сценарий, что V3/scripts/v3_ask.py."""
+"""Клиент V3 для Telegram-бота: тот же сценарий, что V3/scripts/v3_ask.py. (версия 2.1)"""
 from __future__ import annotations
 
 import os
 import sys
 from pathlib import Path
 
-VARIANT = os.environ.get("V3_VARIANT", "bm25_e5_clip+rerank+exact")
+VARIANT = os.environ.get("V3_VARIANT", "bm25_e5+rerank")
 TOP_K = int(os.environ.get("V3_TOP_K", "5"))
 
 _retriever = None
@@ -64,7 +64,33 @@ def warmup() -> None:
     )
 
 
+def preload_ollama() -> float:
+    """Отправляет короткий запрос в Ollama при старте, чтобы модель загрузилась заранее."""
+    import time
+    import requests
+
+    warmup()
+    from retrieval_v3.rag_pipeline import NUM_CTX
+
+    t0 = time.perf_counter()
+    payload = {
+        "model": _rag.model_name,
+        "prompt": "Ответь одним словом: готов.",
+        "stream": False,
+        "keep_alive": "30m",
+        "options": {"num_predict": 4, "num_ctx": NUM_CTX},
+    }
+    resp = requests.post(
+        f"{_rag.ollama_url}/api/generate",
+        json=payload,
+        headers={"Connection": "close"},
+        timeout=(10, 180),
+    )
+    resp.raise_for_status()
+    return round(time.perf_counter() - t0, 2)
+
+
 def ask_pue(question: str, variant: str = VARIANT, top_k: int = TOP_K) -> dict:
-    """Вопрос → поиск V3 → ответ со ссылками на пункты ПУЭ."""
+    """Поиск V3 и ответ со ссылками на пункты ПУЭ (вариант по умолчанию bm25_e5+rerank)."""
     warmup()
     return _rag.ask(question, _retriever, variant=variant, top_k=top_k)

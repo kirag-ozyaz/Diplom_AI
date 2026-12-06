@@ -79,6 +79,8 @@ chroma.sqlite3
 *.session
 *.session-journal
 logs/bot/
+data/tg_web_profile/
+data/tg_web_profile/**
 
 # Temporary files
 *.tmp

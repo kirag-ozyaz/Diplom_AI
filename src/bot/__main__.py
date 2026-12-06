@@ -9,13 +9,17 @@ from __future__ import annotations
 import asyncio
 import html
 import json
+import logging
 import os
 import re
 import signal
+import socket
 import subprocess
 import sys
 import threading
 import time
+import urllib.request
+from urllib.parse import urlparse
 from datetime import datetime
 from pathlib import Path
 
@@ -30,7 +34,8 @@ try:
 except ImportError:
     pass
 
-from src.bot.v3_client import VARIANT, TOP_K, ask_pue, warmup
+from src.bot.render_media import extract_media_from_answer
+from src.bot.v3_client import VARIANT, TOP_K, ask_pue, preload_ollama, warmup
 
 _LOG_PATH = _ROOT / "logs" / "bot" / "qa.jsonl"
 _PID_PATH = _ROOT / "logs" / "bot" / "bot.pid"
@@ -235,9 +240,44 @@ async def _typing(message, stop: asyncio.Event) -> None:
             continue
 
 
+def _check_servers() -> None:
+    """Быстрая проверка доступности Milvus и Ollama перед загрузкой моделей."""
+    milvus_uri = os.getenv("MILVUS_URI") or "http://localhost:19530"
+    if "://" not in milvus_uri:
+        milvus_uri = f"http://{milvus_uri}"
+    parsed_m = urlparse(milvus_uri)
+    m_host = os.getenv("MILVUS_HOST") or parsed_m.hostname or "localhost"
+    m_port = int(os.getenv("MILVUS_PORT") or parsed_m.port or 19530)
+
+    ollama_url = (os.getenv("OLLAMA_HOST") or "http://localhost:11434").strip().rstrip("/")
+    if "://" not in ollama_url:
+        ollama_url = f"http://{ollama_url}"
+
+    missing: list[str] = []
+    try:
+        with socket.create_connection((m_host, m_port), timeout=2):
+            pass
+    except OSError:
+        missing.append(f"Milvus ({m_host}:{m_port})")
+
+    try:
+        with urllib.request.urlopen(f"{ollama_url}/api/tags", timeout=2) as resp:
+            if resp.status != 200:
+                missing.append(f"Ollama ({ollama_url})")
+    except Exception:
+        missing.append(f"Ollama ({ollama_url})")
+
+    if missing:
+        print("\n[!] Серверы не найдены — надо что-то делать! )))")
+        print("Недоступны:", ", ".join(missing))
+        print("Запустите Docker Desktop и контейнеры Milvus и Ollama, затем повторите запуск бота.\n")
+        sys.exit(1)
+
+
 async def main() -> None:
     _kill_stale_bot_processes()
     _write_pid_file()
+    _check_servers()
 
     token = _token()
     if not token:
@@ -248,7 +288,7 @@ async def main() -> None:
         from aiogram import Bot, Dispatcher
         from aiogram.enums import ParseMode
         from aiogram.filters import CommandStart
-        from aiogram.types import Message
+        from aiogram.types import BufferedInputFile, Message
     except ImportError:
         print("aiogram не установлен. Выполните: pip install aiogram>=3.0")
         sys.exit(1)
@@ -267,6 +307,13 @@ async def main() -> None:
         print(f"Не удалось инициализировать V3: {e}")
         print("Проверьте Milvus, корпус V2 и V3/configs/v3_config.json.")
         sys.exit(1)
+
+    print("Прогрев модели Ollama...")
+    try:
+        sec = preload_ollama()
+        print(f"Модель Ollama загружена заранее ({sec:.2f} с).")
+    except Exception as e:
+        print(f"Предупреждение: не удалось заранее прогреть Ollama ({e}).")
 
     dp = Dispatcher()
 
@@ -301,12 +348,22 @@ async def main() -> None:
                 record["error"] = str(e)
                 await message.answer(f"Ошибка поиска V3: {html.escape(str(e))}")
                 return
+            raw_answer = (result.get("answer") or "").strip()
+            prepared_answer, media_items = extract_media_from_answer(raw_answer)
             record["status"] = result.get("status") or "success"
-            record["answer"] = clean_formula_text((result.get("answer") or "").strip())
+            record["answer"] = clean_formula_text(prepared_answer)
+            record["media_count"] = len(media_items)
             record["sources"] = [str(s) for s in (result.get("sources") or []) if s]
             record["retrieved"] = result.get("retrieved") or []
             elapsed_s = round(time.perf_counter() - started, 3)
-            await message.answer(format_answer(result, elapsed_s=elapsed_s))
+            await message.answer(
+                format_answer({**result, "answer": prepared_answer}, elapsed_s=elapsed_s)
+            )
+            for idx, (caption, png_bytes) in enumerate(media_items, start=1):
+                await message.answer_photo(
+                    BufferedInputFile(png_bytes, filename=f"pue_media_{idx}.png"),
+                    caption=caption,
+                )
         except Exception as e:
             record["status"] = "error"
             record.setdefault("answer", "")
@@ -331,10 +388,17 @@ async def main() -> None:
             except asyncio.CancelledError:
                 pass
 
+    class _IgnoreSingleReconnectFilter(logging.Filter):
+        def filter(self, record: logging.LogRecord) -> bool:
+            msg = record.getMessage()
+            return not ("ServerDisconnectedError" in msg and "tryings = 0" in msg)
+
+    logging.getLogger("aiogram.dispatcher").addFilter(_IgnoreSingleReconnectFilter())
+
     print("Бот запущен, ожидание сообщений. Остановка: Ctrl+C")
     network_error = False
     try:
-        await dp.start_polling(bot)
+        await dp.start_polling(bot, polling_timeout=20)
     except (asyncio.CancelledError, KeyboardInterrupt):
         pass
     except Exception as e:
