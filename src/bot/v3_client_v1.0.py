@@ -1,6 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Клиент V3 для Telegram-бота: тот же сценарий, что V3/scripts/v3_ask.py."""
-"""версия 1.0"""
+"""Клиент V3 для бота (v1.0): вариант по умолчанию bm25_e5_clip+rerank+exact; см. v3_client.py."""
 from __future__ import annotations
 
 import os
@@ -15,6 +14,7 @@ _rag = None
 
 
 def find_project_root(start: Path | None = None) -> Path:
+    """Find project root."""
     here = (start or Path(__file__).resolve()).resolve()
     for p in [here, *here.parents]:
         if (p / "V3" / "configs" / "v3_config.json").is_file():

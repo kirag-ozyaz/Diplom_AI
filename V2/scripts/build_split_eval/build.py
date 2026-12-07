@@ -39,6 +39,7 @@ INHERIT = ('section', 'refusal_policy', 'critical_errors', 'scoring_note',
 
 
 def load_tool(root):
+    """Загрузка: tool."""
     p = root / 'V2/scripts/prepare_retrieval_qrels.py'
     spec = importlib.util.spec_from_file_location('v2_qrels_tool', p)
     mod = importlib.util.module_from_spec(spec)
@@ -47,6 +48,7 @@ def load_tool(root):
 
 
 def read_rows(path):
+    """Чтение: rows."""
     from openpyxl import load_workbook
     ws = load_workbook(path, read_only=True)['Вопросы']
     it = ws.iter_rows(values_only=True)
@@ -89,10 +91,12 @@ def answer_facts(answer):
 
 
 def split_list(s):
+    """Split list."""
     return [x.strip() for x in re.split(r'[,;]\s*', s or '') if x.strip()]
 
 
 def main():
+    """Точка входа CLI."""
     ap = argparse.ArgumentParser()
     ap.add_argument('--project-root', default='.')
     ap.add_argument('--xlsx', default=f'{QDIR}/Вопросы_разбиение_все_главы.xlsx')
@@ -221,6 +225,7 @@ def main():
     # Дубли: одинаковый эталон. Исходные вопросы никогда не помечаются дублями;
     # часть помечается ссылкой на исходный вопрос либо на первую часть с тем же эталоном.
     def key(x):
+        """Key."""
         return [int(v) for v in x.split('.')]
     groups = defaultdict(list)
     for q in questions:

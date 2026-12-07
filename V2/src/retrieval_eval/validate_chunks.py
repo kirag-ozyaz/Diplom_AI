@@ -1,9 +1,11 @@
+"""Техническая проверка чанков JSONL перед индексацией и оценкой (размеры Milvus, пункт, ресурсы)."""
 import re
 from .common import tool, ensure
 from .corpus_manifest import load_corpus
 
 
 def validate_chunks(config, strict=False):
+    """Отчёт passed / passed_with_warnings / failed; strict превращает предупреждения в ошибки."""
     chunks, locations, manifest = load_corpus(config)
     warnings, errors = [], []
     for cid, c in chunks.items():

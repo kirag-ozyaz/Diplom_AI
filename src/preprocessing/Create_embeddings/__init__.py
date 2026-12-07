@@ -1,0 +1,1 @@
+"""Индексация и запросы к Milvus: E5, rerank, MultimodalRAG (контур V1)."""

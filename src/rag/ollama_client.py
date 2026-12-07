@@ -17,6 +17,8 @@ from src.preprocessing.Create_embeddings.runtime_config import (
 
 @dataclass
 class OllamaConfig:
+    """Параметры подключения к Ollama из runtime config и переменных окружения."""
+
     host: str
     model: str
     timeout_sec: float
@@ -25,6 +27,7 @@ class OllamaConfig:
 
     @classmethod
     def from_runtime(cls, cfg: dict[str, Any] | None = None) -> "OllamaConfig":
+        """Сборка из JSON runtime config; опционально auto_select_ollama_model."""
         full = cfg if cfg is not None else load_runtime_config()
         block = full.get("ollama") or {}
         base = DEFAULT_RUNTIME_CONFIG["ollama"]
@@ -50,6 +53,8 @@ class OllamaConfig:
 
 
 class OllamaClient:
+    """Синхронный клиент REST API Ollama (/api/generate, /api/tags)."""
+
     def __init__(self, config: OllamaConfig | None = None, runtime_cfg: dict | None = None) -> None:
         if config is not None:
             self.config = config
@@ -58,9 +63,11 @@ class OllamaClient:
 
     @property
     def base_url(self) -> str:
+        """Base url."""
         return self.config.host.rstrip("/")
 
     def health(self) -> bool:
+        """Доступен ли сервер Ollama."""
         try:
             r = httpx.get(f"{self.base_url}/api/tags", timeout=10.0)
             return r.status_code == 200
@@ -68,6 +75,7 @@ class OllamaClient:
             return False
 
     def list_models(self) -> list[str]:
+        """Имена моделей, зарегистрированных в Ollama."""
         r = httpx.get(f"{self.base_url}/api/tags", timeout=30.0)
         r.raise_for_status()
         data = r.json()
@@ -87,6 +95,7 @@ class OllamaClient:
         system: str | None = None,
         stream: bool = False,
     ) -> str:
+        """Нестриминговая генерация; возвращает поле response из JSON ответа."""
         payload: dict[str, Any] = {
             "model": model or self.config.model,
             "prompt": prompt,

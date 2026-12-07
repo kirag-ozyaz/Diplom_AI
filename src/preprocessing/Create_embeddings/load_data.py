@@ -9,6 +9,7 @@ from runtime_config import load_runtime_config, resolve_repo_path
 from model_selector import select_text_model
 
 def main():
+    """Точка входа CLI."""
     print(" Запуск загрузки данных в Multimodal RAG...")
     cfg = load_runtime_config()
     vector_db = cfg["vector_db"]

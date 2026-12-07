@@ -8,12 +8,14 @@ from typing import TypedDict
 
 
 class NotebookEnv(TypedDict):
+    """Класс NotebookEnv."""
     ROOT: Path
     REPORTS: Path
     EMBED_DIR: Path
 
 
 def find_project_root(start: Path | None = None) -> Path:
+    """Find project root."""
     start = (start or Path.cwd()).resolve()
     for candidate in [start, *start.parents]:
         if (candidate / "config" / "rag_runtime.json").is_file() and (
@@ -26,6 +28,7 @@ def find_project_root(start: Path | None = None) -> Path:
 
 
 def bootstrap(start: Path | None = None) -> NotebookEnv:
+    """Находит корень V2/проекта и настраивает sys.path."""
     root = find_project_root(start)
     reports = root / "Этапы" / "Reports"
     embed_dir = root / "src" / "preprocessing" / "Create_embeddings"

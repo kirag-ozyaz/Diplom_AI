@@ -13,6 +13,7 @@ from check_extraction import select_input, audit
 
 
 def main(argv=None):
+    """Точка входа CLI."""
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--input', help='Optional extraction folder relative to project root')
     p.add_argument('--config', help='Optional configuration under V2/configs')

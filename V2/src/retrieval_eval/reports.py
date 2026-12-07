@@ -7,6 +7,7 @@ from .common import ensure, inside, path_in, read_json, run_id, write_json
 
 
 def rows_for(data):
+    """Разворачивает summary метрик в плоские строки для CSV/HTML."""
     rows=[]
     for split,ks in data['summary'].items():
         for k,groups in ks.items():
@@ -18,6 +19,7 @@ def rows_for(data):
 
 
 def build(config, input_path, kind='report'):
+    """Формирует отчёт/график/ноутбук из готового metrics.json (без нового поиска)."""
     source=path_in(config['_root'],input_path)
     ensure(inside(source,config['_v2']/'results/retrieval'),'Метрики должны лежать в V2/results/retrieval')
     data=read_json(source)

@@ -65,6 +65,7 @@ output_file_dir = ROOT / "data" / "chunked"
 
 async def main() -> None:
     # Проверяем, были ли переданы аргументы через командную строку
+    """Точка входа CLI."""
     has_input_arg = "-i" in sys.argv or "--input" in sys.argv
     has_output_arg = "-o" in sys.argv or "--output" in sys.argv
     

@@ -117,6 +117,7 @@ def segment(text, chapter):
 
 
 def emit(source, meta, text, identity):
+    """Emit."""
     parts = split_safe(text)
     ids = ['v2_' + p.sha(p.stable([VERSION, identity, i, part]))[:40]
            for i, part in enumerate(parts, 1)]
@@ -130,6 +131,7 @@ def emit(source, meta, text, identity):
 
 
 def grouped_relations(rows):
+    """Grouped relations."""
     groups = collections.OrderedDict()
     for row in rows:
         m = row['metadata']
@@ -142,6 +144,7 @@ def grouped_relations(rows):
 
 
 def prepare(input_root, v2_root, output, chapters=None):
+    """Prepare."""
     chapters = DEFAULT_CHAPTERS if chapters is None else chapters
     p.require(chapters and len(chapters) == len(set(chapters)), 'Нужны неповторяющиеся главы')
     p.require(all(re.fullmatch(r'1\.\d+', c) for c in chapters), 'Поддержаны собственные главы ПУЭ вида 1.x')
@@ -171,6 +174,7 @@ def prepare(input_root, v2_root, output, chapters=None):
                           'clauses': sorted(actual), 'spans': []})
 
     def build(stage):
+        """Build."""
         snap = stage / '_audit' / 'inputs' / 'manual'
         snap.mkdir(parents=True)
         pseudo, warnings = [], []
@@ -236,6 +240,7 @@ def prepare(input_root, v2_root, output, chapters=None):
 
 
 def check(root):
+    """Check."""
     result = p.check(root)
     report = p.read_json(root / '_audit' / 'report.json')
     p.require(report['schema_version'] == VERSION, 'Это не набор нового Markdown-импортёра')
@@ -309,6 +314,7 @@ def check(root):
 
 
 def merge(manual_root, v2_root, output, apply=False, prefer=None):
+    """Merge."""
     p.require(not apply or prefer, '--apply требует явного --prefer-manual-chapters')
     check(manual_root)
     mr = p.read_json(manual_root / '_audit' / 'report.json')
@@ -324,6 +330,7 @@ def merge(manual_root, v2_root, output, apply=False, prefer=None):
     p.require(not ({x['row']['id'] for x in manual} & {x['row']['id'] for x in v2}), 'Пересечение ID двух входов')
 
     def build(stage):
+        """Build."""
         p.snapshot(manual, manual_root, stage, 'manual', include_prior_audit=True)
         p.snapshot(v2, v2_root, stage, 'v2')
         rows, records = [], []
@@ -367,6 +374,7 @@ def merge(manual_root, v2_root, output, apply=False, prefer=None):
 
 
 def main(command):
+    """Точка входа CLI."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--project-root', default=str(Path(__file__).resolve().parents[2]))
     parser.add_argument('--output', help='Новая папка результата; существующие папки не перезаписываются')

@@ -48,28 +48,34 @@ EXCLUDES_AUDIT = True  # Используется безопасной наст�
 
 
 class Invalid(ValueError):
+    """Класс Invalid."""
     pass
 
 
 def require(ok, message):
+    """Проверка условия; при нарушении — ValueError."""
     if not ok:
         raise Invalid(message)
 
 
 def stable(value):
+    """Каноническая JSON-сериализация для хеширования."""
     return json.dumps(value, ensure_ascii=False, sort_keys=True,
                       separators=(',', ':')).encode('utf-8')
 
 
 def sha(data):
+    """SHA256 hex от строки или байтов."""
     return hashlib.sha256(data).hexdigest()
 
 
 def read_json(path):
+    """Чтение JSON (UTF-8, с поддержкой BOM)."""
     return json.loads(path.read_text(encoding='utf-8-sig'))
 
 
 def within(root, path):
+    """Проверка, что путь лежит внутри разрешённого корня."""
     try:
         path.resolve().relative_to(root.resolve())
         return True
@@ -78,6 +84,7 @@ def within(root, path):
 
 
 def resolve(root, name):
+    """Resolve."""
     path = Path(name)
     path = (root / path).resolve() if not path.is_absolute() else path.resolve()
     require(within(root, path), f'Путь вне корня проекта: {path}')
@@ -85,17 +92,20 @@ def resolve(root, name):
 
 
 def relative(root, path):
+    """Relative."""
     return path.resolve().relative_to(root).as_posix()
 
 
 def norm(text):
     # Числа, запятые, точки, знаки сравнения и буквы НЕ удаляются.
+    """Norm."""
     text = unicodedata.normalize('NFKC', text).casefold()
     text = text.translate(str.maketrans({'–': '-', '—': '-', '\u00ad': ''}))
     return re.sub(r'\s+', ' ', text).strip()
 
 
 def load_questions(path):
+    """Загрузка: questions."""
     data = read_json(path)
     questions = data.get('questions') if isinstance(data, dict) else data
     require(isinstance(questions, list) and questions, 'Пустой/неизвестный набор вопросов')
@@ -116,6 +126,7 @@ def load_questions(path):
 
 
 def load_corpus(root, folder):
+    """Загрузка: corpus."""
     root, folder = root.resolve(), folder.resolve()
     require(within(root, folder), f'Папка чанков вне проекта: {folder}')
     require(folder.is_dir(), f'Нет папки чанков: {folder}')
@@ -164,6 +175,7 @@ def load_corpus(root, folder):
 
 
 def corpus_info(files, chunks, label):
+    """Corpus info."""
     return {'label': label or 'local-sha256-snapshot',
             'label_is_user_supplied_not_git_verification': True,
             'jsonl_file_count': len(files), 'chunk_count': len(chunks),
@@ -173,6 +185,7 @@ def corpus_info(files, chunks, label):
 
 
 def dataset_info(data, questions, path):
+    """Dataset info."""
     meta = data.get('metadata', {}) if isinstance(data, dict) else {}
     return {'version': meta.get('version'), 'source_basename': path.name,
             'source_file_sha256': sha(path.read_bytes()),
@@ -181,16 +194,19 @@ def dataset_info(data, questions, path):
 
 
 def clause_values(q):
+    """Clause values."""
     return {str(x) for x in q.get('required_clauses', [])} | (
         {str(q['expected_clause'])} if q.get('expected_clause') else set())
 
 
 def table_number(value):
+    """Table number."""
     found = re.search(r'(?<!\d)(\d+(?:\.\d+){2,})(?!\d)', str(value))
     return found.group(1) if found else str(value).strip()
 
 
 def generate(root, folder, questions_path, label):
+    """Generate."""
     data, questions = load_questions(questions_path)
     chunks, locations, files, order = load_corpus(root, folder)
     texts = {cid: norm(c['content']) for cid, c in chunks.items()}
@@ -207,6 +223,7 @@ def generate(root, folder, questions_path, label):
         found = defaultdict(lambda: {'reasons': [], 'full_text_fact_indices': [],
                                      'table_mentions': []})
         def reason(cid, text):
+            """Reason."""
             if text not in found[cid]['reasons']:
                 found[cid]['reasons'].append(text)
         for clause in clause_values(q):
@@ -264,6 +281,7 @@ def generate(root, folder, questions_path, label):
 
 
 def validate(root, folder, questions_path, artifact):
+    """Validate."""
     _, questions = load_questions(questions_path)
     chunks, locations, files, _ = load_corpus(root, folder)
     cv, ds = artifact['corpus_version'], artifact['question_dataset']
@@ -366,6 +384,7 @@ def validate(root, folder, questions_path, artifact):
 
 
 def save_new(root, folder, source, output, value):
+    """Save new."""
     require(output != source and not within(folder, output), 'Нельзя писать в исходники/папку чанков')
     require(not within(root / 'data' / 'raw', output), 'Нельзя писать в raw')
     require(output.name != 'retrieval_qrels.json', 'Кандидаты не должны заменять готовый retrieval_qrels.json')
@@ -376,11 +395,15 @@ def save_new(root, folder, source, output, value):
 
 
 def self_test():
+    """Self test."""
     class Tests(unittest.TestCase):
+        """Класс Tests."""
         def test_numbers_preserved(self):
+            """Тестовый сценарий."""
             self.assertNotEqual(norm('1,5 мм'), norm('15 мм'))
             self.assertNotEqual(norm('не более 5'), norm('не менее 5'))
         def test_pipeline(self):
+            """Тестовый сценарий."""
             with tempfile.TemporaryDirectory() as td:
                 root = Path(td).resolve()
                 folder = root / 'data/chunked'
@@ -397,6 +420,7 @@ def self_test():
                     {'id': 'table', 'content': '| Условие | Значение |\n| A | 220 В |', 'metadata': {'Clause': '9.9.10'}}]
                 path = folder / 'тест.jsonl'
                 def write():
+                    """Write."""
                     path.write_text('\n'.join(json.dumps(c, ensure_ascii=False) for c in corpus), encoding='utf-8')
                 write()
                 a = generate(root, folder, qpath, 'test')
@@ -427,6 +451,7 @@ def self_test():
 
 
 def main():
+    """Точка входа CLI."""
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = parser.add_subparsers(dest='command', required=True)
     for name in ('generate', 'validate'):

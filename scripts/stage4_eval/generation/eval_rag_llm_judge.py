@@ -25,6 +25,7 @@ QUESTIONS_PATH = STAGE4_QUESTIONS
 
 
 def resolve_under_root(raw: str | None, default: Path) -> Path:
+    """Resolve under root."""
     if not raw:
         return default
     path = Path(raw)
@@ -59,6 +60,7 @@ JUDGE_PROMPT_TEMPLATE = """Вы — экспертный судья по оце�
 
 
 def call_llm_judge(host: str, model: str, question: str, context: str, response_text: str):
+    """Call llm judge."""
     prompt = JUDGE_PROMPT_TEMPLATE.format(
         question=question,
         context=context,
@@ -115,6 +117,7 @@ def log_llm_judge_legends() -> None:
 
 
 def run_llm_judge_eval(config_path: Path | None = None, out_path: Path | None = None):
+    """Запуск: llm judge eval."""
     config_path = config_path or CONFIG_PATH
     out_file = out_path or STAGE4_LLM_JUDGE_METRICS
     if not config_path.exists():

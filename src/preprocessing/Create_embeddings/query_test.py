@@ -21,6 +21,7 @@ print(" Библиотеки загружены", flush=True)
 
 
 def main():
+    """Точка входа CLI."""
     cfg = load_runtime_config()
     vector_db = cfg["vector_db"]
     paths = cfg["paths"]

@@ -1,3 +1,4 @@
+"""Общие утилиты V2: конфиг pipeline.json, пути, хеши, ошибки, запись только внутрь V2."""
 import hashlib
 import json
 import re
@@ -7,31 +8,37 @@ from datetime import datetime
 
 
 class V2Error(ValueError):
-    pass
+    """Ошибка валидации настроек V2 или нарушения инвариантов пайплайна."""
 
 
 def ensure(test, message):
+    """Если test ложен, выбрасывает V2Error с текстом message."""
     if not test:
         raise V2Error(message)
 
 
 def canonical(obj):
+    """Детерминированная JSON-сериализация для хеширования."""
     return json.dumps(obj, ensure_ascii=False, sort_keys=True, separators=(',', ':')).encode('utf-8')
 
 
 def digest(obj):
+    """SHA256 hex от canonical(obj)."""
     return hashlib.sha256(canonical(obj)).hexdigest()
 
 
 def file_sha(path):
+    """SHA256 hex содержимого файла."""
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
 def read_json(path):
+    """Читает JSON с поддержкой BOM (utf-8-sig)."""
     return json.loads(Path(path).read_text(encoding='utf-8-sig'))
 
 
 def inside(path, root):
+    """True, если path после resolve лежит внутри root."""
     try:
         path.resolve().relative_to(root.resolve())
         return True
@@ -40,6 +47,7 @@ def inside(path, root):
 
 
 def path_in(root, value):
+    """Абсолютный путь внутри root или V2Error."""
     p = Path(value)
     p = (root / p).resolve() if not p.is_absolute() else p.resolve()
     ensure(inside(p, root), f'Путь вне проекта: {p}')
@@ -47,6 +55,7 @@ def path_in(root, value):
 
 
 def write_json(path, obj, v2):
+    """Запись JSON в path; файл не перезаписывается (режим 'x'); только внутри V2."""
     ensure(inside(path, v2), f'Запись вне V2 запрещена: {path}')
     path.parent.mkdir(parents=True, exist_ok=True)
     # Никакого автоматического перезаписывания даже своих результатов.
@@ -56,14 +65,17 @@ def write_json(path, obj, v2):
 
 
 def timestamp():
+    """ISO-время с часовым поясом."""
     return datetime.now().astimezone().isoformat()
 
 
 def run_id():
+    """Уникальный идентификатор прогона по времени."""
     return datetime.now().strftime('%Y%m%d_%H%M%S_%f')
 
 
 def tool(v2):
+    """Модуль prepare_retrieval_qrels.py (qrels, load_corpus) без конфликта имён с корнем проекта."""
     # Импорт исключительно переданного файла V2, не одноимённого модуля проекта.
     import importlib.util
     p = v2 / 'scripts/prepare_retrieval_qrels.py'
@@ -74,6 +86,7 @@ def tool(v2):
 
 
 def load_config(v2, project_root=None, config=None):
+    """Читает pipeline.json, проверяет пути, коллекции Milvus, k_values и профиль моделей."""
     v2 = v2.resolve()
     root = Path(project_root).resolve() if project_root else v2.parent
     ensure(v2.parent == root, 'Папка V2 должна находиться непосредственно в корне проекта')

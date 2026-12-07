@@ -46,6 +46,7 @@ def _extend_sys_path(scripts: Path, stage4: Path) -> None:
 
 
 def run_eval(reports: Path, root: Path, *, refresh_readme: bool = True) -> dict[str, Any]:
+    """Запуск: eval."""
     scripts = root / "scripts"
     stage4 = scripts / "stage4_eval"
     _extend_sys_path(scripts, stage4)
@@ -56,6 +57,7 @@ def run_eval(reports: Path, root: Path, *, refresh_readme: bool = True) -> dict[
 
 
 def load_results_json(results_path: Path) -> dict[str, Any]:
+    """Загрузка: results json."""
     return json.loads(results_path.read_text(encoding="utf-8"))
 
 
@@ -96,6 +98,7 @@ def render_section_53(
     *,
     results_path: Path | None = None,
 ) -> None:
+    """Render section 53."""
     from IPython.display import Markdown, display
 
     scripts = root / "scripts"

@@ -18,6 +18,7 @@ SCRIPTS_DIR = _INFRA
 
 
 def start_milvus(*, root: Path | None = None, skip_compute_bootstrap: bool = False) -> int:
+    """Start milvus."""
     project_root = find_project_root(root)
 
     if not skip_compute_bootstrap:

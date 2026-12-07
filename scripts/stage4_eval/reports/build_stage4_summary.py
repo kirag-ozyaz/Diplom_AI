@@ -32,12 +32,14 @@ EXPERIMENTS = [
 
 
 def load(p: Path):
+    """Load."""
     if not p.is_file():
         return None
     return json.loads(p.read_text(encoding="utf-8-sig"))
 
 
 def fmt(v, d=3):
+    """Fmt."""
     if v is None:
         return "—"
     if isinstance(v, float):
@@ -46,6 +48,7 @@ def fmt(v, d=3):
 
 
 def collect(root: Path):
+    """Collect."""
     res = root / "scripts" / "stage4_eval" / "results"
     rdir, gdir = res / "retrieval", res / "generation"
     rows, checks, exps = [], [], []
@@ -58,6 +61,7 @@ def collect(root: Path):
         judge = load(gdir / f"stage4_llm_judge_metrics{suf}.json")
 
         def add(layer, metric, value, src, when):
+            """Add."""
             rows.append({"experiment": num, "label": label, "layer": layer, "metric": metric,
                          "value": value, "source": src, "evaluated_at": when})
             e.setdefault(layer, {})[metric] = value
@@ -134,6 +138,7 @@ def collect(root: Path):
 
 
 def table(title, exps, layer, metrics, d=3, pct=False):
+    """Table."""
     head = "| Метрика | " + " | ".join(e["label"] for e in exps) + " |"
     out = [f"### {title}", "", head, "|" + "---|" * (len(exps) + 1)]
     for key, name in metrics:
@@ -154,6 +159,7 @@ def table(title, exps, layer, metrics, d=3, pct=False):
 
 
 def build_md(rows, checks, exps):
+    """Сборка: md."""
     when = lambda layer: ", ".join(sorted({f"{r['label'].split(' (')[0]}: {r['evaluated_at']}"
                                            for r in rows if r["layer"] == layer}))
     md = [f"# Сводка метрик этапа 4 (автоматически, {datetime.now():%d.%m.%Y %H:%M})", "",
@@ -186,6 +192,7 @@ def build_md(rows, checks, exps):
 
 
 def main():
+    """Точка входа CLI."""
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[3],
                     help="корень проекта (по умолчанию — три уровня выше скрипта)")

@@ -27,6 +27,7 @@ UA = (
 
 
 def fetch_html(url: str) -> str:
+    """Fetch html."""
     req = urllib.request.Request(
         url,
         headers={"User-Agent": UA, "Accept-Language": "ru-RU,ru;q=0.9"},
@@ -68,11 +69,13 @@ def parse_questions(html: str) -> list[str]:
 
 
 def build_url(test: int, bilet: int) -> str:
+    """Сборка: url."""
     q = urllib.parse.urlencode({"iter": 4, "bil": bilet, "test": test})
     return f"{BASE}?{q}"
 
 
 def main() -> None:
+    """Точка входа CLI."""
     ap = argparse.ArgumentParser(description="Выгрузка вопросов билета Tests24")
     ap.add_argument("--url", help="Полный URL билета (iter=4&bil=&test=)")
     ap.add_argument("--test", type=int, help="ID теста (параметр test=)")

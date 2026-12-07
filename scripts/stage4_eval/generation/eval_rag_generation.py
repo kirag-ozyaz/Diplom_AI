@@ -67,6 +67,7 @@ def load_hitk_map(hitk_path: Path) -> dict[Any, dict[str, bool]]:
 def hitk_triple(
     hitk_map: dict[Any, dict[str, bool]], qid: Any
 ) -> tuple[bool | None, bool | None, bool | None]:
+    """Hitk triple."""
     if not hitk_map:
         return None, None, None
     row = hitk_map.get(qid)
@@ -121,10 +122,12 @@ def clause_in_text(clause: str, text: str) -> bool:
 
 
 def tokenize(text: str) -> list[str]:
+    """Tokenize."""
     return re.findall(r"[A-Za-zА-Яа-яЁё0-9\.]+", (text or "").lower())
 
 
 def sentence_split(text: str) -> list[str]:
+    """Sentence split."""
     parts = re.split(r"(?<=[.!?…])\s+|\n+", text or "")
     return [p.strip() for p in parts if p and p.strip()]
 
@@ -313,6 +316,7 @@ _LIVE_RAG: dict[str, Any] = {
 
 
 def live_answer(question: str) -> dict[str, Any]:
+    """Live answer."""
     import time
 
     from src.rag.rag_service import answer as rag_answer, close_rag_session
@@ -349,6 +353,7 @@ def score_one(
     retrieval_hit1: bool | None = None,
     retrieval_hit3: bool | None = None,
 ) -> dict[str, Any]:
+    """Score one."""
     contexts = [(s.get("text") or "") for s in sources]
     cite_answer = clause_in_text(expected_clause, answer)
     cite_context = any(clause_in_text(expected_clause, c) for c in contexts)
@@ -401,6 +406,7 @@ def try_llm_judge(answer: str, contexts: list[str], question: str) -> dict[str, 
 
 
 def milvus_up() -> bool:
+    """Milvus up."""
     try:
         from multimodal_rag import check_vector_db_server
         from runtime_config import load_runtime_config
@@ -413,6 +419,7 @@ def milvus_up() -> bool:
 
 
 def ollama_up() -> bool:
+    """Ollama up."""
     try:
         from src.rag.ollama_client import OllamaClient
 
@@ -422,6 +429,7 @@ def ollama_up() -> bool:
 
 
 def aggregate(details: list[dict[str, Any]]) -> dict[str, Any]:
+    """Aggregate."""
     n = len(details) or 1
     cite = sum(1 for d in details if d["scores"]["citation"])
     cite_ans = sum(1 for d in details if d["scores"]["citation_in_answer"])
@@ -490,6 +498,7 @@ def run_eval(
     e5_query_prefix: bool = False,
     rerank_enabled: bool = False,
 ) -> dict[str, Any]:
+    """Запуск: eval."""
     if not QUESTIONS_PATH.is_file():
         raise RuntimeError(f"Нет файла вопросов: {QUESTIONS_PATH}")
 
@@ -663,6 +672,7 @@ def run_eval(
 
 
 def main() -> None:
+    """Точка входа CLI."""
     parser = argparse.ArgumentParser(description="Eval RAG generation/citation/groundedness")
     parser.add_argument(
         "--mode",

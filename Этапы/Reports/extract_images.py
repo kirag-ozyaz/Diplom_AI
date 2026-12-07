@@ -1,3 +1,4 @@
+"""Извлекает вложенные PNG/SVG из ячеек Jupyter-notebook в папку на диске."""
 import json
 import base64
 import os
@@ -5,7 +6,9 @@ from pathlib import Path
 
 
 def extract_images_from_notebook(notebook_path: str, output_dir: Path = Path('.extracted_images')):
+    """Сохраняет вложения image/* из ячеек notebook в output_dir."""
     # Создаем директорию для картинок
+    """Extract images from notebook."""
     output_dir.mkdir(exist_ok=True)
 
     # Открываем ноутбук

@@ -1,3 +1,4 @@
+"""Архив: вариант 3 конвертера DOCX→MD."""
 # docx_to_md_images_3.py
 # Конвертация DOCX в Markdown с извлечением изображений
 # Изображения вставляются в виде ссылок ![alt](path), а не base64
@@ -74,7 +75,9 @@ def fix_images_in_markdown(markdown_content, images_dir):
     """
     # 1. Обработка base64 изображений: ![](data:image/...)
     def replace_base64_images(text):
+        """Replace base64 images."""
         def process_base64(match):
+            """Process base64."""
             base64_data = match.group(1)  # Захватываем данные из скобок
             try:
                 # Парсим data URI
@@ -115,7 +118,9 @@ def fix_images_in_markdown(markdown_content, images_dir):
     
     # 2. Обработка оставшихся <img> тегов
     def replace_img_tags(text):
+        """Replace img tags."""
         def process_img_tag(match):
+            """Process img tag."""
             img_tag = match.group(0)
             soup = BeautifulSoup(img_tag, 'html.parser')
             img = soup.find('img')
@@ -143,6 +148,7 @@ def fix_images_in_markdown(markdown_content, images_dir):
 
 
 def docx_to_md_with_images(docx_path):
+    """Docx to md with images."""
     docx_path = Path(docx_path).resolve()
     if docx_path.suffix.lower() != '.docx':
         print(" Поддерживается только .docx")

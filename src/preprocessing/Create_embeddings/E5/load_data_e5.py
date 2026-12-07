@@ -24,6 +24,7 @@ E5_TEXT_MODEL = "intfloat/multilingual-e5-base"
 
 
 def main():
+    """Точка входа CLI."""
     print(" Запуск загрузки E5 (passage:) в отдельную коллекцию...")
     if not E5_CONFIG_PATH.is_file():
         raise SystemExit(f"Нет конфига: {E5_CONFIG_PATH}")

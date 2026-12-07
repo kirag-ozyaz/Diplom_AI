@@ -11,6 +11,7 @@ from model_selector import select_text_model
 
 
 def main():
+    """Точка входа CLI."""
     print(" Поиск в Multimodal RAG системе...")
     cfg = load_runtime_config()
     vector_db = cfg["vector_db"]

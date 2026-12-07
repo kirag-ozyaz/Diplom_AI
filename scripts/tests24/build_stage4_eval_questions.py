@@ -135,6 +135,7 @@ CLAUSE_RULES: list[tuple[str, str]] = [
 
 
 def clean_tests24_query(raw: str) -> str:
+    """Clean tests24 query."""
     raw = re.sub(r"\s+", " ", raw.strip())
     if "?" in raw:
         stem = raw.split("?", 1)[0].strip() + "?"
@@ -150,6 +151,7 @@ def clean_tests24_query(raw: str) -> str:
 
 
 def clause_for_question(q: str) -> str | None:
+    """Clause for question."""
     low = q.lower()
     for needle, clause in CLAUSE_RULES:
         if needle.lower() in low:
@@ -158,6 +160,7 @@ def clause_for_question(q: str) -> str | None:
 
 
 def load_bilet_questions() -> list[dict]:
+    """Загрузка: bilet questions."""
     items: list[dict] = []
     for path in sorted(TESTS24_DATA.glob("bilet_*.json")):
         data = json.loads(path.read_text(encoding="utf-8"))
@@ -183,6 +186,7 @@ def load_bilet_questions() -> list[dict]:
 
 
 def dedupe_by_query(items: list[dict]) -> list[dict]:
+    """Dedupe by query."""
     seen: set[str] = set()
     out: list[dict] = []
     for it in items:
@@ -195,6 +199,7 @@ def dedupe_by_query(items: list[dict]) -> list[dict]:
 
 
 def verify_clause_in_extracted(clause: str) -> bool:
+    """Verify clause in extracted."""
     needle = f"{clause}."
     for md in EXTRACTED.glob("*.md"):
         if needle in md.read_text(encoding="utf-8", errors="replace"):
@@ -203,6 +208,7 @@ def verify_clause_in_extracted(clause: str) -> bool:
 
 
 def main() -> None:
+    """Точка входа CLI."""
     ap = argparse.ArgumentParser()
     ap.add_argument(
         "-o",

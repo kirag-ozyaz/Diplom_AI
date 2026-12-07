@@ -26,11 +26,13 @@ REFUSAL_RE = re.compile(r'(нет (такой |этой |данной )?инфо
 
 
 def cut(t, n):
+    """Cut."""
     t = t or ''
     return t if len(t) <= n else t[:n] + ' […]'
 
 
 def fragments_text(row, snap_runs, max_chars):
+    """Fragments text."""
     run = snap_runs.get(row['qid'])
     if not run:
         return '(фрагменты недоступны)'
@@ -45,6 +47,7 @@ def fragments_text(row, snap_runs, max_chars):
 
 
 def prompt_answerable(q, row, frags, max_chars):
+    """Prompt answerable."""
     facts = '\n'.join(f'- (п. {f.get("source_clause") or "—"}) {cut(f["text"], max_chars)}' for f in q['mandatory_answer_facts'])
     pol = q.get('refusal_policy') or {}
     crit = '\n'.join(f'{i}. {key}: {name}' for i, (key, name) in enumerate(CRITERIA, 1))
@@ -77,6 +80,7 @@ def prompt_answerable(q, row, frags, max_chars):
 
 
 def prompt_unanswerable(q, row, frags):
+    """Prompt unanswerable."""
     return f'''ВОПРОС (заведомо без ответа в ПУЭ: {q.get("why_not_in_pue", "")}):
 {q["query"]}
 
@@ -96,6 +100,7 @@ def prompt_unanswerable(q, row, frags):
 
 
 def parse(text, keys):
+    """Parse."""
     try:
         obj = json.loads(text)
     except Exception:
@@ -113,6 +118,7 @@ def parse(text, keys):
 
 
 def clamp(v):
+    """Clamp."""
     try:
         return max(0, min(2, int(round(float(v)))))
     except Exception:
@@ -120,7 +126,9 @@ def clamp(v):
 
 
 def summarize(rows):
+    """Summarize."""
     def agg(sel):
+        """Agg."""
         if not sel:
             return None
         res = {'n': len(sel)}
@@ -161,6 +169,7 @@ def summarize(rows):
 
 
 def main():
+    """Точка входа CLI."""
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--answers', required=True, help='answers.jsonl после generate.py')
     p.add_argument('--label', default='')

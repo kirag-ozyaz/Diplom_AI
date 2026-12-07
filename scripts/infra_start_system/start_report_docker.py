@@ -23,6 +23,7 @@ def start_report_docker(
     pull_ollama: bool = False,
     skip_ollama: bool = False,
 ) -> int:
+    """Start report docker."""
     project_root = find_project_root(root)
 
     sys.path.insert(0, str(SCRIPTS_DIR))
@@ -56,6 +57,7 @@ def start_report_docker(
 
 
 def main() -> None:
+    """Точка входа CLI."""
     parser = argparse.ArgumentParser(
         description="Milvus + Ollama через docker compose (отчёт этапа 4)."
     )

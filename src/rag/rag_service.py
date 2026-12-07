@@ -66,6 +66,7 @@ def _open_rag(
     rerank_candidates: int = 20,
     rerank_device: str = "cuda",
 ) -> MultimodalRAG:
+    """Открывает или переиспользует сессию MultimodalRAG с заданными Milvus и моделями."""
     key = (
         host,
         port,
@@ -114,6 +115,7 @@ def _open_rag(
 
 
 def _format_context(hits: list[dict[str, Any]]) -> str:
+    """Склеивает топ хитов в текст промпта для LLM (с усечением длинных фрагментов)."""
     parts: list[str] = []
     for i, h in enumerate(hits, 1):
         score = h.get("score")
@@ -134,6 +136,7 @@ def answer(
     e5_query_prefix: bool = False,
     rerank_enabled: bool = False,
 ) -> dict[str, Any]:
+    """Контур RAG V1: поиск MultimodalRAG в Milvus + ответ Ollama (не используется ботом V3)."""
     global _first_live_answer_pending
     cfg = load_runtime_config(config_path)
     vdb = cfg["vector_db"]

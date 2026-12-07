@@ -5,6 +5,7 @@ from .clip_backend import asset_rows
 
 
 def export_assets(config, runs, chunks, locations, manifest, output):
+    """Export assets."""
     ensure(inside(output, config['_v2']/'results/retrieval'),'Ресурсы вне папки результатов')
     assets=asset_rows(config,chunks,locations,manifest)
     by_chunk={}
@@ -36,6 +37,7 @@ def export_assets(config, runs, chunks, locations, manifest, output):
 
 
 def verify_assets(config, snapshot, chunks, locations, manifest):
+    """Verify assets."""
     assets=asset_rows(config,chunks,locations,manifest)
     delivery=snapshot.get('asset_delivery',{})
     for aid,row in delivery.items():

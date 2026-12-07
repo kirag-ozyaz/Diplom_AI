@@ -1,8 +1,4 @@
-# docx_to_md_images_1.py
-# Конвертация DOCX в Markdown с извлечением изображений
-# Изображения вставляются в виде ссылок ![alt](path), а не base64
-# Нормально выгружает image файлы и вставляются в md файл
-# import os
+"""Конвертация DOCX ПУЭ в Markdown: очистка legacy-тегов, вынос рисунков в файлы, ссылки ![alt](path)."""
 import sys
 import base64
 from pathlib import Path
@@ -353,7 +349,9 @@ def fix_images_in_markdown(markdown_content, images_dir, images_folder_name):
     """
     # 1. Обработка base64 изображений: ![](data:image/...)
     def replace_base64_images(text):
+        """Replace base64 images."""
         def process_base64(match):
+            """Process base64."""
             base64_data = match.group(1)
             try:
                 data_match = re.match(r'data:image/(\w+);base64,(.+)', base64_data)
@@ -386,7 +384,9 @@ def fix_images_in_markdown(markdown_content, images_dir, images_folder_name):
     
     # 2. Обработка оставшихся <img> тегов
     def replace_img_tags(text):
+        """Replace img tags."""
         def process_img_tag(match):
+            """Process img tag."""
             img_tag = match.group(0)
             soup = BeautifulSoup(img_tag, 'html.parser')
             img = soup.find('img')

@@ -14,6 +14,7 @@ from retrieval_eval.corpus_manifest import load_corpus, index_signature  # noqa:
 
 
 def main():
+    """Точка входа CLI."""
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--config', default='V2/configs/pipeline_manual_merged_split_extra.json')
     p.add_argument('--mode', default='rerank')

@@ -15,6 +15,7 @@ LINK = re.compile(r'(!?)\[([^\[\]]*)\]\(([^)]+)\)')
 
 
 def sha(data):
+    """SHA256 hex от строки или байтов."""
     return hashlib.sha256(data).hexdigest()
 
 
@@ -38,6 +39,7 @@ def normalize_legacy_markup(text):
                  (r'```[\s\S]*?```', r'`[^`\n]*`', r'\]\([^\n)]*\)', r'https?://[^\s<>]+')
                  for m in re.finditer(pattern, text)]
     def blocked(a, b):
+        """Blocked."""
         return any(a < y and x < b for x, y in protected)
     for m in LEGACY_OPEN.finditer(text):
         if blocked(m.start(), m.end()):
@@ -78,6 +80,7 @@ def normalize_legacy_markup(text):
 def boundary_view(line):
     # Detection may use the safe cleaned label, but offsets always address the
     # untouched Markdown. No input file is edited in place.
+    """Boundary view."""
     return normalize_legacy_markup(line)[0].strip()
 
 
@@ -192,6 +195,7 @@ def input_documents(config, source):
 
 
 def prepare_markdown(config, input_path):
+    """Prepare markdown."""
     source = path_in(config['_root'], input_path)
     ensure(source.is_dir(), 'Нужна папка подготовленных Markdown')
     target = config['_v2'] / 'data/chunked'
@@ -219,6 +223,7 @@ def prepare_markdown(config, input_path):
                 continue
             clause, scope = unit['clause'], unit['scope']
             def resource_link(m):
+                """Resource link."""
                 name = m.group(3).strip().strip('<>')
                 if name.startswith(('http:', 'https:', 'data:', '#', 'mailto:')):
                     warnings.append({'document': document, 'problem': 'external_or_anchor_link_not_fetched', 'path': name})

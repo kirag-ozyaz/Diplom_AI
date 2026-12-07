@@ -1,3 +1,4 @@
+"""Архив: эксперимент конвертации DOCX."""
 # docx_to_md_images_0.py
 # Конвертация DOCX в Markdown с извлечением изображений
 # Изображения вставляются в виде ссылок ![alt](path), а не base64
@@ -68,6 +69,7 @@ def replace_image_tags_in_html(html, image_map):
 
 
 def docx_to_md_with_images(docx_path):
+    """Docx to md with images."""
     docx_path = Path(docx_path).resolve()
     if docx_path.suffix.lower() != '.docx':
         print(" Поддерживается только .docx")

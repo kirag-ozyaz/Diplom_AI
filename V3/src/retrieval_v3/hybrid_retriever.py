@@ -27,15 +27,17 @@ DEFAULT = {'schema_version': 'v3-pipeline-1', 'project_root': '../..',
 
 
 class V3Error(ValueError):
-    pass
+    """Ошибка валидации настроек V3 или нарушения инвариантов поиска."""
 
 
 def ensure(test, message):
+    """Если ``test`` ложен, выбрасывает ``V3Error`` с текстом ``message``."""
     if not test:
         raise V3Error(message)
 
 
 def inside(path, root):
+    """True, если ``path`` после resolve лежит внутри ``root`` (защита от записи вне V3)."""
     try:
         Path(path).resolve().relative_to(Path(root).resolve())
         return True
@@ -44,6 +46,7 @@ def inside(path, root):
 
 
 def load_v3_config(path=None):
+    """Читает ``v3_config.json``, сливает с ``DEFAULT``, проверяет пути и числовые ограничения."""
     p = Path(path) if path else V3 / 'configs/v3_config.json'
     ensure(p.is_file(), f'Нет файла настроек V3: {p}')
     user = json.loads(p.read_text(encoding='utf-8-sig'))
@@ -93,6 +96,7 @@ def attach_v2(c):
 
 
 def parse_variant(variant):
+    """Разбирает строку шага, например ``bm25_e5_clip+rerank+exact``: источники и флаги."""
     parts = variant.split('+')
     sources = parts[0].split('_')
     ensure(sources and len(sources) == len(set(sources)) and set(sources) <= set(SOURCES),
@@ -104,7 +108,10 @@ def parse_variant(variant):
 
 
 class Tokenizer:
+    """Токенизация для BM25: номера пунктов ПУЭ как токены ``#1.7.82``, слова со стеммингом."""
+
     def __init__(self, stemmer='snowball'):
+        """``stemmer``: ``snowball``, ``pymorphy`` или ``none`` (лемматизация/стем без морфологии)."""
         self.kind, self._stem = 'none', lambda w: w
         if stemmer == 'snowball':
             try:
@@ -120,12 +127,14 @@ class Tokenizer:
             morph, cache = pymorphy3.MorphAnalyzer(), {}
 
             def lemma(w):
+                """Lemma."""
                 if w not in cache:
                     cache[w] = morph.parse(w)[0].normal_form
                 return cache[w]
             self._stem, self.kind = lemma, 'pymorphy3'
 
     def __call__(self, text):
+        """Возвращает список токенов для одной строки запроса или документа."""
         text = text.lower().replace('ё', 'е')
         clauses = CLAUSE_RE.findall(text)
         words = WORD_RE.findall(CLAUSE_RE.sub(' ', text))
@@ -133,6 +142,8 @@ class Tokenizer:
 
 
 class BM25:
+    """Лексический поиск Okapi BM25 по словарю ``docs``: chunk_id -> текст."""
+
     def __init__(self, docs, tokenizer, k1=1.5, b=0.75):
         ensure(k1 > 0 and 0 <= b <= 1, 'Неверные k1/b для BM25')
         self.tok, self.k1, self.b = tokenizer, k1, b
@@ -149,6 +160,7 @@ class BM25:
                 self.post[t].append(i)
 
     def search(self, query, limit):
+        """Топ-``limit`` пар ``(chunk_id, score)`` по убыванию релевантности."""
         scores = defaultdict(float)
         for t in set(self.tok(query)):
             idf = self.idf.get(t)
@@ -172,6 +184,7 @@ def rrf(runs, weights, k):
 
 
 def windows(text, size, overlap):
+    """Делит ``text`` на окна длины ``size`` с перекрытием ``overlap`` (для BGE-реранкера)."""
     if size <= 0 or len(text) <= size:
         return [text]
     step = size-overlap
@@ -183,6 +196,7 @@ class HybridRetrieverV3:
     +fullchunk (BGE по целому чанку, как в V2), +exact (пункт по номеру из вопроса)."""
 
     def __init__(self, config_path=None, cfg=None):
+        """Загружает корпус V2, строит BM25 и индекс пунктов ПУЭ; Milvus/E5/CLIP — лениво."""
         self.cfg = cfg or load_v3_config(config_path)
         self.v2cfg, self.chunks, self.locations, self.manifest = attach_v2(self.cfg)
         self.tokenizer = Tokenizer(self.cfg['bm25']['stemmer'])
@@ -196,15 +210,18 @@ class HybridRetrieverV3:
         self._reranker = self._milvus = self._e5 = self._clip = None
 
     def run_bm25(self, query, limit):
+        """Список chunk_id по BM25, не более ``limit``."""
         return [cid for cid, _ in self.bm25.search(query, limit)]
 
     def _client(self):
+        """Общий клиент Milvus из кода V2 (создаётся при первом обращении)."""
         if self._milvus is None:
             from retrieval_eval.backend import _client
             self._milvus = _client(self.v2cfg)
         return self._milvus
 
     def run_e5_batch(self, questions, limit):
+        """Векторный поиск E5 в Milvus: ``questions`` [{'id','query',...}] -> {qid: [chunk_id]}."""
         # Поиск V2 сам сверяет подпись коллекции, число записей и тексты чанков.
         from retrieval_eval.backend import search, _encoder
         mode = {k: v for k, v in self.v2cfg['modes']['e5'].items() if k != 'rerank_model'}
@@ -219,6 +236,7 @@ class HybridRetrieverV3:
         return {r['qid']: [x['chunk_id'] for x in r['results']] for r in runs}
 
     def run_clip_batch(self, questions, limit):
+        """Поиск по CLIP-индексу изображений; для каждого вопроса — chunk_id, привязанные к ассетам."""
         from retrieval_eval.backend import _vectors
         from retrieval_eval.clip_backend import asset_rows, clip_encoder, signature
         cfg, s = self.v2cfg, self.v2cfg['clip']
@@ -250,6 +268,7 @@ class HybridRetrieverV3:
         return out
 
     def exact_clause_ids(self, query):
+        """Chunk_id чанков с пунктом ПУЭ, номер которого явно указан в ``query`` (не табл./рис.)."""
         ids = []
         for m in CLAUSE_RE.finditer(query):
             # «таблица 1.7.5», «рис. 2.5.1» - номер таблицы или рисунка, а не пункта.
@@ -259,6 +278,7 @@ class HybridRetrieverV3:
         return ids
 
     def rerank(self, query, ids, use_windows=True):
+        """Переранжирование BGE: пары (query, окно|чанк) -> [(chunk_id, score)] по убыванию."""
         r = self.cfg['rerank']
         if self._reranker is None:
             from sentence_transformers import CrossEncoder
@@ -327,5 +347,6 @@ class HybridRetrieverV3:
         return out
 
     def search(self, query, variant='bm25_e5_clip+rerank+exact', limit=5):
+        """Одиночный вопрос: список до ``limit`` результатов с content, metadata, score, exact_clause."""
         ensure(type(limit) is int and 1 <= limit <= self.cfg['search_depth'], 'limit от 1 до search_depth')
         return self.search_batch([{'id': 'adhoc', 'query': query}], variant)[0]['results'][:limit]

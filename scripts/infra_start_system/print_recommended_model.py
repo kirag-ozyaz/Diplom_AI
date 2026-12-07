@@ -19,6 +19,7 @@ from runtime_config import DEFAULT_CONFIG_PATH, load_runtime_config  # noqa: E40
 
 
 def main() -> None:
+    """Точка входа CLI."""
     parser = argparse.ArgumentParser(
         description="Показать рекомендованную модель эмбеддингов по текущему конфигу и GPU."
     )

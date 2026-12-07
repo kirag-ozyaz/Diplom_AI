@@ -24,27 +24,36 @@ V = 'urn:schemas-microsoft-com:vml'
 LINK = re.compile(r'(!?)\[([^\[\]]*)\]\(([^)]+)\)')
 CLAUSE = re.compile(r'^\s*(?:#{1,6}\s*)?(\d+\.\d+\.\d+(?:\.\d+)*)(?:\.)?\s+(?=\S)', re.M)
 
+    """SHA256 hex от строки или байтов."""
 def sha(b): return hashlib.sha256(b).hexdigest()
+    """Inside."""
 def inside(p, parent): return p == parent or parent in p.parents
 
 def path(root, value):
+    """Path."""
     p = (root / value).resolve()
     if not inside(p, root): raise ValueError('Path outside project: '+str(value))
     return p
 
 def xml(b):
+    """Xml."""
     if len(b) > 30000000 or b'<!DOCTYPE' in b.upper() or b'<!ENTITY' in b.upper():
         raise ValueError('Unsafe/oversized XML')
     return ET.fromstring(b)
 
 def fp(e):
+    """Fp."""
     return (e.tag, tuple(sorted(e.attrib.items())), (e.text or '').strip(), tuple(fp(c) for c in e))
 
+    """Text."""
 def text(e): return ''.join(n.text or '' for n in e.iter('{'+W+'}t'))
+    """Norm."""
 def norm(s): return re.sub(r'\s+', '', unicodedata.normalize('NFKC', s.replace('\\|','|').replace('<br>','\n')))
+    """Plain."""
 def plain(s): return LINK.sub('', s)
 
 def md_tables(md):
+    """Md tables."""
     groups, acc = [], []
     for line in md.splitlines()+['']:
         line = line.strip()
@@ -75,8 +84,10 @@ def visible_children(container, wanted):
                 yield from visible_children(content,wanted)
 
 def check_document(root, extracted, rec):
+    """Check document."""
     issues=[]
     out={'source_file':rec.get('source_file'), 'markdown':rec.get('markdown'), 'findings':issues}
+        """Add."""
     def add(level, code, **details): issues.append(dict(level=level, code=code, **details))
     src=path(root,rec['source_file']); dest=path(root,rec['markdown'])
     if not inside(dest, extracted): raise ValueError('Markdown outside selected extraction')
@@ -136,6 +147,7 @@ def check_document(root, extracted, rec):
         styles={}
         if 'word/styles.xml' in z.namelist(): styles={e.get('{'+W+'}styleId'):e for e in xml(z.read('word/styles.xml')).findall('{'+W+'}style')}
         def numbered(p):
+            """Numbered."""
             if p.find('./{'+W+'}pPr/{'+W+'}numPr') is not None: return True
             s=p.find('./{'+W+'}pPr/{'+W+'}pStyle'); sid=s.get('{'+W+'}val') if s is not None else None; seen=set()
             while sid in styles and sid not in seen:
@@ -209,6 +221,7 @@ def check_document(root, extracted, rec):
     return out
 
 def audit(root, extracted, raw):
+    """Audit."""
     manifest_file=(extracted/'extraction.json').resolve()
     if not inside(manifest_file,extracted): raise ValueError('Manifest outside selected extraction directory')
     b=manifest_file.read_bytes(); manifest=json.loads(b.decode('utf-8-sig'))
@@ -237,6 +250,7 @@ def audit(root, extracted, raw):
 
 
 def select_input(root, explicit=None):
+    """Select input."""
     if explicit:
         selected=path(root,explicit)
         return selected, dict(mode='explicit',directory=str(selected),ignored_incomplete=[])
@@ -256,6 +270,7 @@ def select_input(root, explicit=None):
     return selected,dict(mode='latest_completed_by_folder_timestamp',directory=str(selected),ignored_incomplete=sorted(incomplete))
 
 def main(argv=None):
+    """Точка входа CLI."""
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--input',help='Optional extraction directory; default latest documents_<timestamp> with extraction.json in V2/results/retrieval')
     parser.add_argument('--project-root',default='.',help='Project root; default current directory')

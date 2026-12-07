@@ -23,6 +23,7 @@ NB_PATH = README4_NB
 
 
 def md_to_source(text: str) -> list[str]:
+    """Md to source."""
     lines = text.splitlines(keepends=True)
     if lines and not lines[-1].endswith("\n"):
         lines[-1] += "\n"
@@ -30,10 +31,12 @@ def md_to_source(text: str) -> list[str]:
 
 
 def anchor_section(n: int, body: str) -> str:
+    """Anchor section."""
     return f'<a id="sec-{n}"></a>\n' + body
 
 
 def extract_header(md: str) -> str:
+    """Extract header."""
     block = md.split("\n---\n", 1)[0].strip()
     if not block.startswith("# "):
         raise SystemExit("Readme-4.md: title block not found")
@@ -41,6 +44,7 @@ def extract_header(md: str) -> str:
 
 
 def extract_appendices_for_notebook(md: str) -> str:
+    """Extract appendices for notebook."""
     m = re.search(r"^## Приложения\b", md, re.MULTILINE)
     if not m:
         raise SystemExit("Readme-4.md: ## Приложения not found")
@@ -61,6 +65,7 @@ def extract_appendices_for_notebook(md: str) -> str:
 
 
 def main() -> None:
+    """Точка входа CLI."""
     md = MD_PATH.read_text(encoding="utf-8")
 
     sections: dict[int, str] = {}

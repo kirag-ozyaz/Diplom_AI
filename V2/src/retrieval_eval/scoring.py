@@ -4,6 +4,7 @@ from .common import ensure
 
 
 def ranked_metrics(ids, grades, k, threshold):
+    """Hit, MRR, nDCG@k по упорядоченным chunk_id и шкале grades (порог threshold)."""
     ensure(type(k) is int and k > 0, 'k должен быть положительным целым')
     positives = {cid for cid, g in grades.items() if g >= threshold}
     seen = set()
@@ -26,6 +27,7 @@ def ranked_metrics(ids, grades, k, threshold):
 
 
 def fact_coverage(question, ids, delivered_assets):
+    """Полнота обязательных фактов вопроса по найденным чанкам и переданным asset_id."""
     found = set(ids)
     texts, with_assets, required = 0, 0, 0
     for fact in question['fact_judgments']:
@@ -52,6 +54,7 @@ def fact_coverage(question, ids, delivered_assets):
 
 
 def evaluate(qrels, runs, k_values, expected_questions, verified_assets=None):
+    """Сводные метрики по всем вопросам; используется в V2 и V3 evaluation."""
     expected = {str(q['id']): q for q in expected_questions}
     by_q = {str(q['qid']): q for q in qrels['questions']}
     ensure(set(by_q) == set(expected), 'В qrels иной набор вопросов')

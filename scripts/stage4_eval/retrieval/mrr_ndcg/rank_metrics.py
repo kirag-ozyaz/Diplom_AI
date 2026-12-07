@@ -22,12 +22,14 @@ DEFAULT_KS = (1, 3, 5, 10)
 
 # ---------- чистые функции ----------
 def reciprocal_rank(rank: Optional[int], k: Optional[int] = None) -> float:
+    """Reciprocal rank."""
     if rank is None or rank < 1 or (k is not None and rank > k):
         return 0.0
     return 1.0 / rank
 
 
 def dcg_at_k(rels: Sequence[float], k: int) -> float:
+    """Dcg at k."""
     return sum(r / math.log2(i + 2) for i, r in enumerate(rels[:k]))
 
 
@@ -48,11 +50,13 @@ def ndcg_from_rank(rank: Optional[int], k: int) -> float:
 
 
 def hit_at_k(rank: Optional[int], k: int) -> float:
+    """Hit at k."""
     return 1.0 if rank is not None and 1 <= rank <= k else 0.0
 
 
 def summarize_ranks(ranks: Iterable[Optional[int]], ks: Sequence[int] = DEFAULT_KS,
                     k_max: Optional[int] = None) -> dict:
+    """Summarize ranks."""
     ranks = list(ranks)
     n = len(ranks)
     if n == 0:
@@ -107,6 +111,7 @@ LABELS = {"base": "Опыт 1 base", "e5": "Опыт 2 E5 prefixes", "rerank": "
 
 
 def guess_label(path: Path) -> str:
+    """Guess label."""
     s = path.stem
     for key in ("rerank", "e5"):
         if s.endswith("_" + key):
@@ -125,6 +130,7 @@ def _retrieval_results_dir() -> Path:
 
 
 def default_rank_json_paths() -> list[Path]:
+    """Default rank json paths."""
     try:
         import sys
 
@@ -142,6 +148,7 @@ def default_rank_json_paths() -> list[Path]:
 
 
 def default_hitk_json_paths() -> list[Path]:
+    """Default hitk json paths."""
     try:
         import sys
 
@@ -161,6 +168,7 @@ def default_hitk_json_paths() -> list[Path]:
 def comparison_rows_from_rank_json(
     files: Sequence[Path], ks: Sequence[int] = DEFAULT_KS
 ) -> list[tuple[str, dict]]:
+    """Comparison rows from rank json."""
     rows = []
     for p in files:
         data = json.loads(p.read_text(encoding="utf-8"))
@@ -187,6 +195,7 @@ def refresh_rank_comparison(
 
 
 def write_table(rows: list[tuple[str, dict]], cols: list[str], out_dir: Path, stem: str, title: str) -> str:
+    """Запись: table."""
     header = ["Эксперимент", "N"] + cols
     md = [f"### {title}", "", "| " + " | ".join(header) + " |", "|" + "---|" * len(header)]
     for label, m in rows:
@@ -208,6 +217,7 @@ def write_table(rows: list[tuple[str, dict]], cols: list[str], out_dir: Path, st
 
 
 def main(argv=None) -> None:
+    """Точка входа CLI."""
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("files", nargs="*", type=Path)
     ap.add_argument(

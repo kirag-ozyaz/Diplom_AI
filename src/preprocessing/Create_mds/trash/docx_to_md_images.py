@@ -1,3 +1,4 @@
+"""Архив: DOCX→MD с картинками (упрощённый вариант)."""
 import os
 import sys
 from pathlib import Path
@@ -51,6 +52,7 @@ def docx_to_markdown_with_image_refs(docx_path, image_map, images_dir):
     from docx.text.paragraph import Paragraph
 
     def iter_block_items(parent):
+        """Iter block items."""
         if isinstance(parent, DocxDocument):
             parent_elm = parent.element.body
         elif isinstance(parent, _Cell):
@@ -98,6 +100,7 @@ def docx_to_markdown_with_image_refs(docx_path, image_map, images_dir):
     return '\n'.join(md_lines)
 
 def main(input_path):
+    """Точка входа CLI."""
     input_path = Path(input_path).resolve()
     if not input_path.exists():
         print(f"❌ Файл не найден: {input_path}")

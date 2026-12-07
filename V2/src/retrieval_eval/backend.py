@@ -36,6 +36,7 @@ def _vectors(encoder, texts, mode, batch):
 
 
 def load(config, mode_name, chunks, manifest, allow_db_write=False, client=None, encoder=None):
+    """Создаёт коллекцию Milvus и загружает эмбеддинги чанков (только с allow_db_write=True)."""
     ensure(allow_db_write, 'Загрузка требует явного --allow-db-write; по умолчанию база не меняется')
     mode = config['modes'][mode_name]
     name = mode['collection']
@@ -90,6 +91,7 @@ def load(config, mode_name, chunks, manifest, allow_db_write=False, client=None,
 
 
 def search(config, mode_name, questions, chunks, manifest, client=None, encoder=None, reranker=None):
+    """Векторный поиск по коллекции mode; опционально cross-encoder rerank внутри режима."""
     mode = config['modes'][mode_name]
     name = mode['collection']
     ensure(name in config['allowed_collections'] and name.startswith('diplom_v2_'), 'Запрещённая коллекция')
@@ -152,6 +154,7 @@ def search(config, mode_name, questions, chunks, manifest, client=None, encoder=
 
 
 def search_extended(config, mode_name, questions, chunks, locations, manifest, with_clip=False):
+    """Текстовый search; при with_clip — слияние с CLIP-выдачей по изображениям (fuse)."""
     if not with_clip:
         return search(config,mode_name,questions,chunks,manifest)
     from copy import deepcopy

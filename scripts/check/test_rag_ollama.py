@@ -23,6 +23,7 @@ from src.rag.rag_service import answer
 
 
 def main() -> None:
+    """Точка входа CLI."""
     q = (
         " ".join(sys.argv[1:])
         if len(sys.argv) > 1

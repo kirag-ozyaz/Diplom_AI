@@ -35,6 +35,7 @@ RESULTS_JSON = STAGE4_HITK_RESULTS_RERANK
 
 
 def clause_in_text(clause: str, text: str) -> bool:
+    """Clause in text."""
     if not clause or not text:
         return False
     escaped = re.escape(clause)
@@ -47,10 +48,12 @@ def clause_in_text(clause: str, text: str) -> bool:
 
 
 def hit_at_k(results: list[dict], expected_clause: str, k: int) -> bool:
+    """Hit at k."""
     return any(clause_in_text(expected_clause, hit.get("text") or "") for hit in results[:k])
 
 
 def main() -> None:
+    """Точка входа CLI."""
     if not QUESTIONS_PATH.is_file():
         raise SystemExit(f"Нет файла вопросов: {QUESTIONS_PATH}")
 

@@ -30,6 +30,7 @@ def _ollama_model_for_run(report) -> str:
 
 
 def main() -> None:
+    """Точка входа CLI."""
     import argparse
 
     parser = argparse.ArgumentParser(description="Старт Ollama (GPU или CPU compose).")

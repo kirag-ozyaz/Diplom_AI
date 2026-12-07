@@ -7,6 +7,7 @@ from .backend import _client, _vectors
 
 
 def asset_rows(config, chunks, locations, manifest, images_only=False):
+    """Словарь asset_id -> path, sha256, chunk_ids для ссылок из чанков."""
     rows = {}
     pattern = r'!?\[[^\]]*\]\(([^)]+)\)|<img\b[^>]*?src=["\']([^"\']+)["\']'
     for cid, chunk in chunks.items():
@@ -30,17 +31,20 @@ def asset_rows(config, chunks, locations, manifest, images_only=False):
 
 
 def signature(config, manifest):
+    """Подпись CLIP-коллекции для describe_collection."""
     return digest({'corpus':manifest['chunk_set_sha256'],'assets':manifest['assets_sha256'],
                    'model':config['clip']['model'],'dimension':config['clip']['dimension']})
 
 
 def clip_encoder(config):
+    """Clip encoder."""
     from sentence_transformers import SentenceTransformer
     return SentenceTransformer(config['clip']['model'],device=config.get('clip_device','cpu'),
                                local_files_only=config['local_files_only'])
 
 
 def load_clip(config, chunks, locations, manifest, allow_db_write=False):
+    """Загрузка: clip."""
     ensure(allow_db_write,'CLIP-загрузка требует --allow-db-write')
     name=config['clip']['collection']
     ensure(name in config['allowed_collections'] and name.startswith('diplom_v2_'),'Запрещённая CLIP-коллекция')
@@ -56,6 +60,7 @@ def load_clip(config, chunks, locations, manifest, allow_db_write=False):
     first_vectors=None
     # Первая кодировка до создания коллекции.
     def vectors(group):
+        """Vectors."""
         with ExitStack() as stack:
             images=[]
             for aid in group:
@@ -92,6 +97,7 @@ def load_clip(config, chunks, locations, manifest, allow_db_write=False):
 
 
 def fuse(config, runs, chunks, locations, manifest):
+    """Fuse."""
     from .backend import _vectors
     settings=config['clip'];name=settings['collection']
     ensure(name in config['allowed_collections'] and name.startswith('diplom_v2_'),'Запрещённая коллекция CLIP')

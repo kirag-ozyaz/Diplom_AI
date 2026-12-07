@@ -18,6 +18,7 @@ from retrieval_eval.scoring import evaluate
 
 
 def check_snapshot(config, snapshot, chunks, manifest, questions):
+    """Check snapshot."""
     ensure(snapshot.get('schema_version') == 'v2-search-1', 'Нужен сохранённый формат v2-search-1')
     ensure(snapshot['manifest']['chunk_set_sha256'] == manifest['chunk_set_sha256'], 'Выдача от другой версии чанков')
     ensure(snapshot['manifest']['assets_sha256'] == manifest['assets_sha256'], 'Изменились ресурсы корпуса')
@@ -47,6 +48,7 @@ def check_snapshot(config, snapshot, chunks, manifest, questions):
 
 
 def get_parser():
+    """Возвращает: parser."""
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('command', choices=['plan','prepare-documents','prepare','validate','load','load-clip','search','evaluate','report','plot','notebook','all'])
     p.add_argument('--project-root', help='По умолчанию родитель папки V2')
@@ -65,6 +67,7 @@ def get_parser():
 
 
 def execute(args):
+    """Execute."""
     config = load_config(V2, args.project_root, args.config)
     requested_mode = args.mode
     args.mode = args.mode or 'base'
@@ -171,6 +174,7 @@ def execute(args):
 
 
 def main(argv=None):
+    """Точка входа CLI."""
     args = get_parser().parse_args(argv)
     try:
         result = execute(args)

@@ -43,6 +43,7 @@ from multimodal_rag import (  # noqa: E402
 
 
 def clause_in_text(clause: str, text: str) -> bool:
+    """Clause in text."""
     if not clause or not text:
         return False
     escaped = re.escape(clause)
@@ -55,6 +56,7 @@ def clause_in_text(clause: str, text: str) -> bool:
 
 
 def hit_at_k(results: list[dict], expected_clause: str, k: int) -> bool:
+    """Hit at k."""
     for hit in results[:k]:
         if clause_in_text(expected_clause, hit.get("text") or ""):
             return True
@@ -197,6 +199,7 @@ def run_hitk_eval(*, refresh_readme: bool = False) -> dict:
 
 
 def main() -> None:
+    """Точка входа CLI."""
     try:
         run_hitk_eval()
     except RuntimeError as exc:

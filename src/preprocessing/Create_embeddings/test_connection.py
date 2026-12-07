@@ -7,6 +7,7 @@ from runtime_config import load_runtime_config
 
 
 def main() -> None:
+    """Точка входа CLI."""
     cfg = load_runtime_config()
     vector_db = cfg["vector_db"]
     host = vector_db["host"]

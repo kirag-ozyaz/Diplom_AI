@@ -13,9 +13,11 @@ import sys
 def configure(v2, source='V2/configs/pipeline_manual.json',
               chunks='V2/data/chunked_merged_manual',
               output='V2/configs/pipeline_manual_merged.json'):
+    """Configure."""
     v2 = Path(v2).resolve()
     root = v2.parent
     def resolve(value):
+        """Resolve."""
         path = (root / value).resolve()
         if not path.is_relative_to(root):
             raise ValueError('Путь вне проекта: ' + str(path))
@@ -48,6 +50,7 @@ def configure(v2, source='V2/configs/pipeline_manual.json',
 
 
 def main():
+    """Точка входа CLI."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--from-config', default='V2/configs/pipeline_manual.json')
     parser.add_argument('--chunks', default='V2/data/chunked_merged_manual')

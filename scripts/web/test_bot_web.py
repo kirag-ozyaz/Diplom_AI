@@ -340,6 +340,7 @@ def write_markdown_report(
 
 
 def parse_args() -> argparse.Namespace:
+    """Разбор: args."""
     parser = argparse.ArgumentParser(
         description="Тестирование Telegram-бота через Telegram Web в браузере с логированием Q&A."
     )
@@ -399,6 +400,7 @@ def parse_args() -> argparse.Namespace:
 
 
 def main() -> int:
+    """Точка входа CLI."""
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(line_buffering=True)
     args = parse_args()

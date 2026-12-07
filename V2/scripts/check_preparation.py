@@ -12,10 +12,12 @@ LINK = re.compile(r'(!?)\[([^\[\]]*)\]\(([^)]+)\)')
 
 
 def sha(data):
+    """SHA256 hex от строки или байтов."""
     return hashlib.sha256(data).hexdigest()
 
 
 def confined(root, value):
+    """Confined."""
     path = (root / value).resolve()
     path.relative_to(root.resolve())
     return path
@@ -64,6 +66,7 @@ def validate_normalization(original, edits, base):
     return ''.join(parts)
 
 def check(root, report_path):
+    """Check."""
     report = json.loads(report_path.read_text(encoding='utf-8-sig'))
     if report.get('schema_version') not in ('v2-preparation-1_4', 'v2-preparation-1_5'):
         raise ValueError('Неизвестная схема отчёта подготовки')
@@ -111,6 +114,7 @@ def check(root, report_path):
             original = text[start:end]
             cursor = end
             def rewrite(m):
+                """Rewrite."""
                 name = m.group(3).strip().strip('<>')
                 if name.startswith(('http:', 'https:', 'data:', '#', 'mailto:')):
                     return m.group(0)
@@ -174,6 +178,7 @@ def check(root, report_path):
 
 
 def main(argv=None):
+    """Точка входа CLI."""
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--report', help='Optional preparation.json path relative to project root')
     args = p.parse_args(argv)

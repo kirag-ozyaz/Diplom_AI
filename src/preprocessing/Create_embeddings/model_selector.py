@@ -17,6 +17,7 @@ MODEL_PROFILES_PATH = ROOT / "config" / "model_profiles.json"
 
 @dataclass
 class GpuInfo:
+    """Класс GpuInfo."""
     name: str
     vram_gb: float
     source: str
@@ -72,6 +73,7 @@ def _detect_gpu_via_torch() -> Optional[GpuInfo]:
 
 
 def detect_gpu_info() -> Optional[GpuInfo]:
+    """Detect gpu info."""
     return _detect_gpu_via_nvidia_smi() or _detect_gpu_via_torch()
 
 

@@ -24,15 +24,18 @@ class _Tee:
         self._log = log_file
 
     def write(self, data):
+        """Write."""
         self._stream.write(data)
         self._log.write(data)
         return len(data)
 
     def flush(self):
+        """Flush."""
         self._stream.flush()
         self._log.flush()
 
     def isatty(self):
+        """Isatty."""
         return False
 
 V3 = Path(__file__).resolve().parents[1]
@@ -54,16 +57,19 @@ TABLE_KS = (1, 3, 5, 10)
 
 
 def write_json(path, obj, root):
+    """Сериализует ``obj`` в JSON UTF-8; путь должен быть внутри ``root`` (V3/results)."""
     ensure(inside(path, root), f'Запись вне V3/results запрещена: {path}')
     Path(path).write_text(json.dumps(obj, ensure_ascii=False, indent=1), encoding='utf-8')
 
 
 def summarize(metrics, split):
+    """Одна строка сводки Hit@k, MRR@10, nDCG и полноты фактов для части вопросов ``split``."""
     ensure(split in metrics['summary'], f'В метриках нет части вопросов {split}')
     s = metrics['summary'][split]
     ensure(all(str(k) in s for k in TABLE_KS), 'В метриках нет нужных k')
 
     def mean(k, group, name):
+        """Mean."""
         item = s[str(k)][group].get(name)
         return None if item is None else item['mean']
     row = {'questions': s[str(TABLE_KS[0])]['questions']}
@@ -75,6 +81,7 @@ def summarize(metrics, split):
 
 
 def get_parser():
+    """Аргументы: config, список variant, split eval-набора, limit для отладки."""
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument('--config', help='по умолчанию V3/configs/v3_config.json')
     p.add_argument('--variants', nargs='+', default=DEFAULT_VARIANTS)
@@ -84,6 +91,7 @@ def get_parser():
 
 
 def execute(args):
+    """Прогон вариантов поиска, сохранение runs/metrics и сводных CSV/JSON в ``results/retrieval``."""
     for v in args.variants:
         parse_variant(v)
     ensure(args.limit >= 0, '--limit не может быть отрицательным')
@@ -153,6 +161,7 @@ def execute(args):
 
 
 def main(argv=None):
+    """Точка входа оценки; код 2 при ``V3Error``."""
     args = get_parser().parse_args(argv)
     try:
         execute(args)

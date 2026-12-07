@@ -190,6 +190,7 @@ def plot_hitk_report(
 
 
 def plot_from_json(json_path: Path, chart_path: Path, *, show: bool = False) -> Path:
+    """Plot from json."""
     data = json.loads(json_path.read_text(encoding="utf-8"))
     return plot_hitk_report(data, chart_path, show=show)
 

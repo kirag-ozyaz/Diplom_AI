@@ -1,0 +1,1 @@
+"""CLI и тесты пайплайна V2 (run_pipeline, qrels, generation)."""

@@ -1,0 +1,1 @@
+"""Подготовка данных V1: DOCX→MD, чанки, эмбеддинги Milvus (legacy, до V2 pipeline)."""

@@ -22,6 +22,7 @@ QRELS = "split-720-exact-text-v1"
 NAMES = {"o1": "опыт 1", "o2": "опыт 2", "ctl": "контроль", "o3": "опыт 3", "o4": "опыт 4", "o5": "опыт 5"}
 
 def classify(m):
+    """Classify."""
     s = (m.get("search_settings") or {}).get("mode") or {}
     if m.get("clip_enabled"): return "o5"
     if s.get("rerank_model"): return "o4" if s.get("candidate_depth", 0) >= 50 else "o3"
@@ -29,6 +30,7 @@ def classify(m):
     return "ctl" if s.get("collection", "").endswith("_e5") else "o2"
 
 def main():
+    """Точка входа CLI."""
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--root", default=".", help="корень репозитория (по умолчанию текущая папка)")
     ap.add_argument("--out", default="Этапы/Reports/etap4/data_V2", help="куда копировать")

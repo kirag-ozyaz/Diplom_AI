@@ -20,6 +20,7 @@ OLLAMA_DIR = ROOT / "infra" / "docker" / "Dockerfile.ollama"
 
 @dataclass
 class ComputeReport:
+    """Класс ComputeReport."""
     nvidia_smi: bool
     gpu_name: Optional[str]
     vram_gb: Optional[float]
@@ -47,6 +48,7 @@ def _run(cmd: list[str], timeout: int = 15) -> subprocess.CompletedProcess[str]:
 
 
 def detect_nvidia_smi() -> tuple[bool, Optional[str], Optional[float]]:
+    """Detect nvidia smi."""
     if not shutil.which("nvidia-smi"):
         return False, None, None
     proc = _run(
@@ -79,6 +81,7 @@ def _pip_cuda_index_hint(gpu_name: Optional[str]) -> str:
 
 
 def detect_torch_cuda() -> tuple[bool, Optional[str]]:
+    """Detect torch cuda."""
     try:
         import torch
     except (ImportError, OSError, PermissionError):
@@ -92,6 +95,7 @@ def detect_torch_cuda() -> tuple[bool, Optional[str]]:
 
 
 def detect_docker() -> tuple[bool, bool]:
+    """Detect docker."""
     if not shutil.which("docker"):
         return False, False
     proc = _run(["docker", "info"])
@@ -103,6 +107,7 @@ def detect_docker() -> tuple[bool, bool]:
 
 
 def build_compute_report() -> ComputeReport:
+    """Сборка: compute report."""
     notes: list[str] = []
     smi_ok, gpu_name, vram = detect_nvidia_smi()
     torch_ok, torch_dev = detect_torch_cuda()
@@ -162,6 +167,7 @@ def build_compute_report() -> ComputeReport:
 
 
 def apply_embedding_device_to_config(config_path: Path, device: str) -> None:
+    """Apply embedding device to config."""
     sys.path.insert(0, str(EMBED_DIR))
     from runtime_config import load_runtime_config  # noqa: E402
 
@@ -173,6 +179,7 @@ def apply_embedding_device_to_config(config_path: Path, device: str) -> None:
 
 
 def print_runtime_summary(report: ComputeReport, *, title: str = "Режим вычислений (GPU/CPU)") -> None:
+    """Print runtime summary."""
     print(f"=== {title} ===")
     gpu_line = ""
     if report.nvidia_smi and report.gpu_name:
@@ -222,6 +229,7 @@ def ensure_runtime_config(
 def apply_ollama_model_to_config(
     config_path: Path, model: str, *, only_if_auto: bool = True
 ) -> bool:
+    """Apply ollama model to config."""
     sys.path.insert(0, str(EMBED_DIR))
     from runtime_config import load_runtime_config  # noqa: E402
 
@@ -235,6 +243,7 @@ def apply_ollama_model_to_config(
 
 
 def main() -> None:
+    """Точка входа CLI."""
     import argparse
 
     parser = argparse.ArgumentParser(description="Проверка CUDA и рекомендации GPU/CPU.")

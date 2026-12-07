@@ -1,0 +1,1 @@
+"""Нарезка Markdown ПУЭ на JSONL-чанки (metadata Clause, иерархия)."""

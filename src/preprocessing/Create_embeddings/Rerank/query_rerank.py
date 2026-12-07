@@ -16,6 +16,7 @@ from rerank_rag import open_text_rag
 
 
 def main() -> None:
+    """Точка входа CLI."""
     print(" Поиск по коллекции опыта 2 (query: + реранкер)...")
     rag, cfg = open_text_rag()
     limit = int(cfg["query"]["default_limit"])

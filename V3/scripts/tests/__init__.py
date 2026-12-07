@@ -1,1 +1,1 @@
-
+"""Unit-тесты V3 (scripts/tests)."""

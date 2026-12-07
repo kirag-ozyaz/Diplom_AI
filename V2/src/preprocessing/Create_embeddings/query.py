@@ -6,6 +6,7 @@ import sys
 
 
 def entrypoint(argv=None):
+    """Точка входа скрипта (совместимость с run_pipeline)."""
     for root in Path(__file__).resolve().parents:
         if (root/'configs/pipeline.json').is_file() and (root/'scripts/run_pipeline.py').is_file():
             spec=importlib.util.spec_from_file_location('v2_standalone_pipeline',root/'scripts/run_pipeline.py')

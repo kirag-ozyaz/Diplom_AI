@@ -24,6 +24,7 @@ def is_complex_latex(expr: str) -> bool:
 
 
 def _prepare_mathtext(expr: str) -> str:
+    """Нормализация LaTeX перед mathtext matplotlib."""
     s = expr.strip()
     s = re.sub(r"\\text\{([^{}]*)\}", r"\\mathrm{\1}", s)
     s = s.replace(r"\dfrac", r"\frac").replace(r"\tfrac", r"\frac")
@@ -56,6 +57,7 @@ def render_latex_to_png(latex_expr: str, dpi: int = 220) -> bytes | None:
 
 
 def _parse_markdown_table(block_lines: list[str]) -> list[list[str]] | None:
+    """Разбор блока строк GitHub-flavored markdown-таблицы; None если не таблица."""
     if len(block_lines) < 2:
         return None
     sep = block_lines[1].strip()

@@ -1,3 +1,4 @@
+"""Устаревшая нарезка MD в чанки (архив, заменён md_to_chunked_2)."""
 import sys
 import json
 import re
@@ -240,6 +241,7 @@ def create_chunk_obj(metadata_record, content_lines, source_file):
 
 
 def generate_chunked_file(md_path, output_dir):
+    """Generate chunked file."""
     md_path = Path(md_path).resolve()
 
     if md_path.suffix.lower() != '.md':

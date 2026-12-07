@@ -29,6 +29,7 @@ E5_TEXT_MODEL = "intfloat/multilingual-e5-base"
 
 
 def main():
+    """Точка входа CLI."""
     print(" Запуск загрузки опыта 2 (passage:, коллекция реранка)...")
     if not RERANK_CONFIG_PATH.is_file():
         raise SystemExit(f"Нет конфига: {RERANK_CONFIG_PATH}")

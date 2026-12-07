@@ -48,6 +48,7 @@ def make_zip(out, force=False):
     print(f"Архив: {z} ({z.stat().st_size / 1e6:.1f} МБ)")
 
 def main():
+    """Точка входа CLI."""
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--root", default=".", help="корень репозитория (по умолчанию текущая папка)")
     ap.add_argument("--out", default="Этапы/Reports/etap4/data_V1", help="куда копировать")

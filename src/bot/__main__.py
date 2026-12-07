@@ -199,6 +199,7 @@ def _format_body_html(raw_text: str) -> str:
 
 
 def format_answer(result: dict, elapsed_s: float | None = None) -> str:
+    """HTML для Telegram: ответ, пункты ПУЭ, пометка exact clause, время."""
     raw_answer = (result.get("answer") or "").strip() or "Пустой ответ модели."
     answer = _format_body_html(raw_answer)
     sources = []
@@ -275,6 +276,7 @@ def _check_servers() -> None:
 
 
 async def main() -> None:
+    """Инициализация бота, прогрев V3/Ollama, long polling aiogram."""
     _kill_stale_bot_processes()
     _write_pid_file()
     _check_servers()
@@ -319,10 +321,12 @@ async def main() -> None:
 
     @dp.message(CommandStart())
     async def cmd_start(message: Message) -> None:
+        """Cmd start."""
         await message.answer(START_TEXT)
 
     @dp.message()
     async def handle_query(message: Message) -> None:
+        """Handle query."""
         question = (message.text or "").strip()
         if not question:
             await message.answer("Пришлите текстовый вопрос по ПУЭ.")
@@ -390,6 +394,7 @@ async def main() -> None:
 
     class _IgnoreSingleReconnectFilter(logging.Filter):
         def filter(self, record: logging.LogRecord) -> bool:
+            """Filter."""
             msg = record.getMessage()
             return not ("ServerDisconnectedError" in msg and "tryings = 0" in msg)
 
@@ -443,6 +448,7 @@ def _loop_exception_handler(loop, context) -> None:
 
 
 def run() -> None:
+    """Синхронная обёртка: event loop, SIGINT на Windows, вызов main()."""
     if sys.platform == "win32":
         asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
 

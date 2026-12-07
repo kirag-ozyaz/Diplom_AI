@@ -22,6 +22,7 @@ from runtime_config import load_runtime_config, resolve_repo_path
 
 
 def main() -> int:
+    """Точка входа CLI."""
     cfg = load_runtime_config(ROOT / "config" / "rag_runtime.json")
     vdb = cfg["vector_db"]
     host = vdb["host"]

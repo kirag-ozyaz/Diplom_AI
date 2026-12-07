@@ -14,6 +14,7 @@ _rag = None
 
 
 def find_project_root(start: Path | None = None) -> Path:
+    """Каталог репозитория, где есть ``V3/configs/v3_config.json``."""
     here = (start or Path(__file__).resolve()).resolve()
     for p in [here, *here.parents]:
         if (p / "V3" / "configs" / "v3_config.json").is_file():
@@ -22,11 +23,13 @@ def find_project_root(start: Path | None = None) -> Path:
 
 
 def _env_url(name: str, default: str) -> str:
+    """URL из переменной окружения ``name``; при отсутствии схемы добавляется ``http://``."""
     raw = (os.environ.get(name) or "").strip() or default
     return raw if "://" in raw else f"http://{raw}"
 
 
 def _milvus_uri(default: str) -> str:
+    """URI Milvus из ``MILVUS_URI`` или ``MILVUS_HOST``/``MILVUS_PORT``, иначе ``default``."""
     explicit = (os.environ.get("MILVUS_URI") or "").strip()
     if explicit:
         return explicit if "://" in explicit else f"http://{explicit}"

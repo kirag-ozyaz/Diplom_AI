@@ -18,6 +18,7 @@ from retrieval_v3.rag_pipeline import V3RAGPipeline
 
 
 def get_parser():
+    """Аргументы CLI: вопрос, вариант поиска, top-k, Ollama, флаг ``--no-llm``."""
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument('question')
     p.add_argument('--config', help='по умолчанию V3/configs/v3_config.json')
@@ -30,6 +31,7 @@ def get_parser():
 
 
 def execute(args):
+    """Выполняет поиск и при необходимости RAG; печатает результат в stdout."""
     parse_variant(args.variant)
     retr = HybridRetrieverV3(args.config)
     if args.no_llm:
@@ -45,6 +47,7 @@ def execute(args):
 
 
 def main(argv=None):
+    """Точка входа: код возврата 0 — успех, 2 — ``V3Error``, 130 — прерывание."""
     args = get_parser().parse_args(argv)
     try:
         result = execute(args)
@@ -58,6 +61,7 @@ def main(argv=None):
 
 
 def _quiet_stop(_signum=None, _frame=None):
+    """Обработчик SIGINT/SIGBREAK: сообщение и немедленный выход с кодом 130."""
     try:
         print('\nОстановлено.', flush=True)
     except Exception:

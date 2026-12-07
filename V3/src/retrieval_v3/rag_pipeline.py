@@ -18,10 +18,22 @@ NUM_PREDICT = 512
 
 
 class V3RAGPipeline:
+    """Конвейер ответа V3 (RAG): поиск не выполняет — только генерация.
+
+    Берёт релевантные чанки от HybridRetrieverV3, формирует промпт с фрагментами
+    ПУЭ и номерами пунктов, вызывает локальную модель через Ollama. Повторные попытки
+    при сбоях HTTP; в ответе — текст, список пунктов-источников и метаданные токенов.
+    """
+
     def __init__(self, ollama_url='http://localhost:11434', model_name='qwen2.5:14b-instruct-q4_K_M'):
+        """ollama_url — базовый URL API Ollama; model_name — тег модели в Ollama."""
         self.ollama_url, self.model_name = ollama_url, model_name
 
     def generate_answer(self, query, retrieved_chunks, top_k=5):
+        """Собирает контекст из первых top_k чанков и генерирует ответ через Ollama.
+
+        Возвращает dict: answer, sources, status (success | error); при успехе — prompt_tokens, answer_tokens.
+        """
         ensure(type(top_k) is int and top_k > 0, 'top_k должен быть положительным целым')
         chunks = retrieved_chunks[:top_k]
         blocks = []

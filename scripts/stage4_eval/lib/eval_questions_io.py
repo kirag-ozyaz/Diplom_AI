@@ -72,6 +72,7 @@ def wrap_questions(
     title: str,
     source_file: str,
 ) -> dict[str, Any]:
+    """Wrap questions."""
     qs = [_normalize_row(q) for q in questions]
     for i, q in enumerate(qs, start=1):
         if q.get("id") is None:
@@ -87,6 +88,7 @@ def wrap_questions(
 
 
 def write_eval_registry(path: Path, registry: dict[str, Any]) -> None:
+    """Сохраняет реестр вопросов JSON с нормализацией id и registry_id."""
     if "questions" not in registry:
         raise ValueError("registry must contain 'questions'")
     reg = wrap_questions(
@@ -105,6 +107,7 @@ def write_eval_registry_from_path(
     source_file: str,
     questions: list[dict[str, Any]],
 ) -> None:
+    """Удобная обёртка: собрать реестр из списка вопросов и записать в path."""
     write_eval_registry(
         path,
         wrap_questions(questions, title=title, source_file=source_file),

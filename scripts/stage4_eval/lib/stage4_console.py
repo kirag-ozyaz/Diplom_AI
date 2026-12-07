@@ -11,6 +11,7 @@ _BANNER_WIDTH = 60
 
 
 def run_log_path() -> Path | None:
+    """Запуск: log path."""
     raw = (os.environ.get("STAGE4_RUN_LOG") or "").strip()
     return Path(raw) if raw else None
 
@@ -48,6 +49,7 @@ def log_line(message: str) -> None:
 
 
 def log_run_start(script: str, **meta: object) -> None:
+    """Log run start."""
     log_line(f"Запуск {script} (pid={os.getpid()})")
     log_path = run_log_path()
     if log_path:
@@ -59,6 +61,7 @@ def log_run_start(script: str, **meta: object) -> None:
 
 
 def log_run_end(script: str, *, ok: bool = True, note: str = "") -> None:
+    """Log run end."""
     status = "OK" if ok else "ОШИБКА"
     msg = f"Завершение {script}: {status}"
     if note:

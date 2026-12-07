@@ -176,6 +176,7 @@ def generate_questions_from_pue(
 
 
 def parse_args() -> argparse.Namespace:
+    """Разбор: args."""
     parser = argparse.ArgumentParser(
         description="Генерация вопросов на лету на основании ПУЭ (энергетик / охрана труда)."
     )
@@ -186,6 +187,7 @@ def parse_args() -> argparse.Namespace:
 
 
 def main() -> int:
+    """Точка входа CLI."""
     args = parse_args()
     generate_questions_from_pue(count=args.count, out_path=args.out, seed=args.seed)
     return 0

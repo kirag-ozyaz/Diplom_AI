@@ -64,6 +64,7 @@ def collect_milvus_logs(
     tail: int | None = None,
     output_parent: Path | None = None,
 ) -> int:
+    """Collect milvus logs."""
     project_root = find_project_root(root)
     milvus_dir = project_root / "infra" / "milvus"
     compose_file = milvus_dir / "docker-compose.yml"
@@ -121,6 +122,7 @@ def collect_milvus_logs(
 
 
 def main() -> int:
+    """Точка входа CLI."""
     parser = argparse.ArgumentParser(
         description="Экспорт логов Milvus (standalone, etcd, minio) в infra/milvus/logs/.",
     )

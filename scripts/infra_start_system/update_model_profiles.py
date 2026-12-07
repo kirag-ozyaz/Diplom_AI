@@ -255,6 +255,7 @@ def _dedupe_candidates(candidates: List[Dict[str, Any]]) -> List[Dict[str, Any]]
 
 
 def update_model_profiles(max_hf_per_query: int, max_ollama_models: int) -> Dict[str, Any]:
+    """Update model profiles."""
     profiles = _read_json(MODEL_PROFILES_PATH, {})
     if not isinstance(profiles, dict):
         profiles = {}
@@ -292,6 +293,7 @@ def update_model_profiles(max_hf_per_query: int, max_ollama_models: int) -> Dict
 
 
 def main() -> None:
+    """Точка входа CLI."""
     parser = argparse.ArgumentParser(
         description="Обновление candidates в config/model_profiles.json из локального и онлайн-источников."
     )

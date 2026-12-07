@@ -8,6 +8,7 @@ from .common import ensure, inside, path_in, run_id, write_json, file_sha
 
 
 def extract_documents(config, source_path=None):
+    """Extract documents."""
     source = path_in(config['_root'], source_path) if source_path else config['paths']['raw']
     ensure(source.exists(), 'Нет исходных документов')
     files = sorted(p for p in source.rglob('*') if p.is_file() and p.suffix.lower() in ('.docx', '.md')) if source.is_dir() else [source]
@@ -28,6 +29,7 @@ def extract_documents(config, source_path=None):
         if file.suffix.lower() == '.md':
             text = file.read_text(encoding='utf-8-sig')
             def replace_image(m):
+                """Replace image."""
                 target = m.group(2).strip().strip('<>')
                 ensure(not re.match(r'^[A-Za-z]+:', target), 'Внешний ресурс Markdown не скачивается автоматически')
                 p = (file.parent / target).resolve()
@@ -64,6 +66,7 @@ def extract_documents(config, source_path=None):
                 image_names[rid] = 'assets/' + name
             math_counter = [0]
             def render(element):
+                """Render."""
                 tag = element.tag.rsplit('}',1)[-1]
                 if tag in ('oMath','oMathPara'):
                     from lxml import etree
@@ -87,6 +90,7 @@ def extract_documents(config, source_path=None):
                 return ''.join(render(child) for child in element)
             def visible_children(container, wanted):
                 # Word content controls can wrap blocks, table rows OR cells.
+                """Visible children."""
                 for child in container:
                     kind = child.tag.rsplit('}', 1)[-1]
                     if kind in wanted:

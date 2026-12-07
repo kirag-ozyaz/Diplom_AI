@@ -43,6 +43,7 @@ def _short_query(text: str, max_len: int = 58) -> str:
 
 
 def hit_counts_from_details(details: list[dict]) -> dict[int, int]:
+    """Hit counts from details."""
     counts = {1: 0, 3: 0, 5: 0}
     for row in details:
         hit = row.get("hit") or {}
@@ -53,12 +54,14 @@ def hit_counts_from_details(details: list[dict]) -> dict[int, int]:
 
 
 def format_hit_pct(count: int, n: int) -> str:
+    """Format hit pct."""
     pct = 100.0 * count / n if n else 0.0
     s = f"{pct:.1f}".replace(".", ",")
     return f"**{count} / {n} ({s} %)**"
 
 
 def evaluated_at_label(results: dict, results_path: Path | None = None) -> str:
+    """Evaluated at label."""
     ts = results.get("evaluated_at")
     if ts:
         return str(ts)
@@ -70,6 +73,7 @@ def evaluated_at_label(results: dict, results_path: Path | None = None) -> str:
 
 
 def run_summary_from_results(results: dict) -> dict:
+    """Запуск: summary from results."""
     return {
         "evaluated_at": results.get("evaluated_at"),
         "n_questions": results.get("n_questions"),
@@ -83,6 +87,7 @@ def run_summary_from_results(results: dict) -> dict:
 
 
 def append_run_history(results: dict) -> None:
+    """Append run history."""
     REPORTS.mkdir(parents=True, exist_ok=True)
     summary = run_summary_from_results(results)
     with RUNS_PATH.open("a", encoding="utf-8") as f:
@@ -90,6 +95,7 @@ def append_run_history(results: dict) -> None:
 
 
 def load_run_history(limit: int = 10) -> list[dict]:
+    """Загрузка: run history."""
     if not RUNS_PATH.is_file():
         return []
     lines = [ln for ln in RUNS_PATH.read_text(encoding="utf-8").splitlines() if ln.strip()]
@@ -97,6 +103,7 @@ def load_run_history(limit: int = 10) -> list[dict]:
 
 
 def format_run_history_markdown(runs: list[dict]) -> str:
+    """Format run history markdown."""
     if not runs:
         return ""
     header = (
@@ -125,6 +132,7 @@ def build_section_52_markdown(
     results_path: Path | None = None,
     max_hit5_examples: int | None = 8,
 ) -> str:
+    """Сборка: section 52 markdown."""
     n = int(results["n_questions"])
     details = results["details"]
     counts = hit_counts_from_details(details)
@@ -449,12 +457,14 @@ def build_section_7_markdown(
 
 
 def load_optional_json(path: Path) -> dict | None:
+    """Загрузка: optional json."""
     if not path.is_file():
         return None
     return json.loads(path.read_text(encoding="utf-8"))
 
 
 def build_section_61_markdown(questions: list[dict]) -> str:
+    """Сборка: section 61 markdown."""
     header = (
         "| № | Вопрос (кратко) | Эталон Clause |\n"
         "|---|-----------------|---------------|"
@@ -467,11 +477,13 @@ def build_section_61_markdown(questions: list[dict]) -> str:
 
 
 def load_results(path: Path | None = None) -> dict:
+    """Загрузка: results."""
     p = path or RESULTS_PATH
     return json.loads(p.read_text(encoding="utf-8"))
 
 
 def load_questions(path: Path | None = None) -> list[dict]:
+    """Загрузка: questions."""
     from eval_questions_io import load_eval_questions  # noqa: E402
 
     p = path or QUESTIONS_PATH

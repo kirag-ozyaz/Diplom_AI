@@ -1,9 +1,11 @@
+"""Загрузка корпуса чанков V2 и манифеста SHA256 текстов и связанных ресурсов."""
 import hashlib
 import re
 from .common import tool, canonical, digest, path_in
 
 
 def load_corpus(config):
+    """chunks, locations, manifest — для поиска, индексации и подписи коллекций Milvus."""
     t = tool(config['_v2'])
     chunks, locations, files, order = t.load_corpus(config['_root'], config['paths']['chunks'])
     # Ресурсы, на которые действительно ссылаются JSONL. Отсутствующие не скрываются.
@@ -32,6 +34,7 @@ def load_corpus(config):
 
 
 def index_signature(manifest, mode):
+    """Подпись версии эмбеддинг-индекса (корпус + параметры модели) для describe_collection."""
     fields = ('model', 'dimension', 'passage_prefix', 'query_prefix', 'normalize_embeddings')
     return digest({'chunks': manifest['chunk_set_sha256'], 'assets': manifest['assets_sha256'],
                    'embedding': {k: mode[k] for k in fields}})

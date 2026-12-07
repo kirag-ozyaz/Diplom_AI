@@ -41,6 +41,7 @@ OUT_NAMES = {"base": "stage4_rank_results_base.json",
 
 # --- копия из eval_retrieval_hitk*.py (без изменений) ---
 def clause_in_text(clause: str, text: str) -> bool:
+    """Clause in text."""
     if not clause or not text:
         return False
     escaped = re.escape(clause)
@@ -53,6 +54,7 @@ def clause_in_text(clause: str, text: str) -> bool:
 
 
 def as_clause_list(expected) -> list[str]:
+    """As clause list."""
     if expected is None:
         return []
     if isinstance(expected, (list, tuple)):
@@ -125,6 +127,7 @@ def open_rag(mode: str):
 
 
 def default_questions_path() -> Path:
+    """Default questions path."""
     sys.path.insert(0, str(STAGE4 / "lib"))
     from _bootstrap import setup_paths  # noqa: E402
     setup_paths(embed=True)
@@ -133,6 +136,7 @@ def default_questions_path() -> Path:
 
 
 def load_questions(path: Path) -> list[dict]:
+    """Загрузка: questions."""
     try:
         from eval_questions_io import load_eval_questions  # noqa: E402
         return load_eval_questions(path)
@@ -142,6 +146,7 @@ def load_questions(path: Path) -> list[dict]:
 
 
 def parse_args(argv=None):
+    """Разбор: args."""
     ap = argparse.ArgumentParser(description="Ранговая оценка retrieval: MRR / nDCG@k / Hit@k")
     ap.add_argument("--mode", choices=["base", "e5", "rerank"], required=True)
     ap.add_argument("--k-max", type=int, default=10, help="глубина выдачи (limit в search_text)")
@@ -165,6 +170,7 @@ def parse_args(argv=None):
 
 
 def main(argv=None) -> int:
+    """Точка входа CLI."""
     a = parse_args(argv)
     qpath = a.questions or default_questions_path()
     questions = load_questions(qpath)

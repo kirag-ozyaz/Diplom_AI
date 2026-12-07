@@ -13,6 +13,7 @@ UA = (
 
 
 def main() -> None:
+    """Точка входа CLI."""
     req = urllib.request.Request(URL, headers={"User-Agent": UA})
     html = urllib.request.urlopen(req, timeout=60).read().decode("utf-8", "replace")
     for m in re.finditer(r'href="([^"]+)"', html):

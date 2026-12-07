@@ -60,13 +60,16 @@ README4_NB = ETAP4 / "Readme-4 (ver. 2).ipynb"
 
 
 def rel_from_root(path: Path) -> str:
+    """Rel from root."""
     return path.relative_to(ROOT).as_posix()
 
 
 def md_link(path: Path) -> str:
+    """Md link."""
     return f"`{rel_from_root(path)}`"
 
 
 def ensure_stage4_result_dirs() -> None:
+    """Ensure stage4 result dirs."""
     for d in (STAGE4_RETRIEVAL, STAGE4_GENERATION):
         d.mkdir(parents=True, exist_ok=True)

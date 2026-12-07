@@ -31,6 +31,7 @@ QUESTIONS_PATH = STAGE4_QUESTIONS
 
 
 def resolve_under_root(raw: str | None, default: Path) -> Path:
+    """Resolve under root."""
     if not raw:
         return default
     path = Path(raw)
@@ -38,6 +39,7 @@ def resolve_under_root(raw: str | None, default: Path) -> Path:
 
 
 def load_config(config_path: Path | None = None):
+    """Загрузка: config."""
     path = config_path or CONFIG_PATH
     if path.exists():
         with open(path, "r", encoding="utf-8") as f:
@@ -49,6 +51,7 @@ def load_config(config_path: Path | None = None):
 
 
 def load_questions():
+    """Загрузка: questions."""
     if QUESTIONS_PATH.exists():
         from eval_questions_io import load_eval_questions  # noqa: E402
 
@@ -57,6 +60,7 @@ def load_questions():
 
 
 def measure_single_stream_request(ollama_host: str, model: str, prompt: str):
+    """Measure single stream request."""
     url = f"{ollama_host}/api/generate"
     payload = {
         "model": model,
@@ -137,6 +141,7 @@ def log_performance_legends(concurrency: int = 3) -> None:
 
 
 def run_load_test(questions, cfg, concurrency=3):
+    """Запуск: load test."""
     from stage4_console import progress_line  # noqa: E402
 
     total = len(questions)
@@ -147,6 +152,7 @@ def run_load_test(questions, cfg, concurrency=3):
     log_performance_legends(concurrency=concurrency)
 
     def task(q_item):
+        """Task."""
         q = q_item.get("query") or q_item.get("question", "")
         prompt = f"Контекст: Правила устройства электроустановок.\nВопрос: {q}\nОтвет:"
         return measure_single_stream_request(host, model, prompt)
@@ -193,6 +199,7 @@ def run_load_test(questions, cfg, concurrency=3):
 
     latencies_sorted = sorted(latencies) if latencies else [0]
     def percentile(data, p):
+        """Percentile."""
         idx = int(len(data) * p)
         return data[min(idx, len(data) - 1)]
 
@@ -220,6 +227,7 @@ def run_load_test(questions, cfg, concurrency=3):
 
 
 def main():
+    """Точка входа CLI."""
     from stage4_console import log_run_start, log_run_end, opening_stage_banner  # noqa: E402
 
     parser = argparse.ArgumentParser(description="Нагрузочный тест Ollama для этапа 4")

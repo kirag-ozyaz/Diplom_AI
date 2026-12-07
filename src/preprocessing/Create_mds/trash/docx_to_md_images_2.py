@@ -1,3 +1,4 @@
+"""Архив: промежуточная версия конвертера DOCX."""
 # docx_to_md_images_2.py
 # Конвертация DOCX в Markdown с извлечением изображений
 # Изображения вставляются в виде ссылок ![alt](path), а не base64
@@ -73,6 +74,7 @@ def docx_to_markdown_cleaned(docx_path):
         temp_path.unlink(missing_ok=True)
 
 def main(input_path):
+    """Точка входа CLI."""
     input_path = Path(input_path).resolve()
     if not input_path.exists():
         print(f"❌ Файл не найден: {input_path}")

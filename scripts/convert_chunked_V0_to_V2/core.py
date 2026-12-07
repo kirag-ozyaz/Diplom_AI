@@ -19,44 +19,53 @@ TRACE_FIELDS = ('source_char_start', 'source_char_end', 'source_span_sha256')
 
 
 def require(ok, msg):
+    """Проверка условия; при нарушении — ValueError."""
     if not ok:
         raise ValueError(msg)
 
 
 def sha(value):
+    """SHA256 hex от строки или байтов."""
     if isinstance(value, str):
         value = value.encode('utf-8')
     return hashlib.sha256(value).hexdigest()
 
 
 def stable(value):
+    """Каноническая JSON-сериализация для хеширования."""
     return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(',', ':'))
 
 
 def read_json(path):
+    """Чтение JSON (UTF-8, с поддержкой BOM)."""
     return json.loads(Path(path).read_text(encoding='utf-8-sig'))
 
 
 def write_json(path, value):
+    """Запись JSON UTF-8."""
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(value, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
 
 
 def within(path, root):
+    """Проверка, что путь лежит внутри разрешённого корня."""
     path, root = Path(path).resolve(), Path(root).resolve()
     require(path.is_relative_to(root), f'Путь вне разрешённой папки: {path}')
     return path
 
 
 def project_path(root, value):
+    """Project path."""
     return within(root / value, root)
 
 
 def basename(value):
+    """Basename."""
     return PurePosixPath(str(value).replace('\\', '/')).stem.casefold()
 
 
 def read_rows(root):
+    """Чтение: rows."""
     root = Path(root).resolve()
     require(root.is_dir(), f'Нет папки: {root}')
     files = sorted(root.glob('*.jsonl'))
@@ -85,6 +94,7 @@ def read_rows(root):
 
 
 def references(text):
+    """References."""
     for m in REFERENCE.finditer(text):
         group = 1 if m.group(1) is not None else 2
         raw = m.group(group)
@@ -97,6 +107,7 @@ def references(text):
 
 
 def external_target(target):
+    """External target."""
     require(not re.match(r'^[A-Za-z]:[/\\]', target), f'Абсолютная Windows-ссылка не переносится: {target}')
     if target.startswith('#'):
         return True
@@ -108,6 +119,7 @@ def external_target(target):
 
 
 def resource_path(root, filename, target):
+    """Resource path."""
     target = unquote(target)
     require(not re.match(r'^[A-Za-z]:|^[/\\]', target), f'Абсолютная ссылка не переносится: {target}')
     require('\\' not in target, f'Исправьте обратные слеши в Markdown-ссылке: {target}')
@@ -120,12 +132,14 @@ def resource_path(root, filename, target):
 
 
 def asset_target(path):
+    """Asset target."""
     suffix = path.suffix.lower()
     require(re.fullmatch(r'\.[a-z0-9]{1,10}', suffix) is not None, f'Неподдержанное расширение ресурса: {path.name}')
     return 'assets/' + sha(path.read_bytes()) + suffix
 
 
 def relink(text, root, filename, output):
+    """Relink."""
     edits, external = [], []
     for start, end, raw, target in references(text):
         if external_target(target):
@@ -150,6 +164,7 @@ def relink(text, root, filename, output):
 
 
 def apply_edits(text, edits):
+    """Apply edits."""
     previous = len(text) + 1
     for e in reversed(edits):
         require(0 <= e['start'] <= e['end'] < previous, 'Пересекающиеся правки ссылок')
@@ -160,6 +175,7 @@ def apply_edits(text, edits):
 
 
 def split_lossless(text, limit=60000):
+    """Split lossless."""
     parts = []
     while len(text.encode('utf-8')) > limit:
         lo, hi = 1, len(text)
@@ -180,6 +196,7 @@ def split_lossless(text, limit=60000):
 
 
 def snapshot(rows, root, stage, side, include_prior_audit=False):
+    """Snapshot."""
     target = stage / '_audit' / 'inputs' / side
     target.mkdir(parents=True, exist_ok=True)
     for name in sorted({x['file'] for x in rows}):
@@ -199,6 +216,7 @@ def snapshot(rows, root, stage, side, include_prior_audit=False):
 
 
 def document_index(v2):
+    """Document index."""
     docs, scopes = collections.defaultdict(set), collections.defaultdict(set)
     for item in v2:
         meta = item['row']['metadata']
@@ -211,6 +229,7 @@ def document_index(v2):
 
 
 def converted_meta(row, doc, scopes, item):
+    """Converted meta."""
     old = row['metadata']
     clause = str(old.get('Clause') or '').strip()
     variants = scopes.get((doc, clause), set()) if clause else set()
@@ -248,6 +267,7 @@ def converted_meta(row, doc, scopes, item):
 
 
 def emitted_parts(row, meta, text, identity):
+    """Emitted parts."""
     pieces = split_lossless(text)
     ids = ['v2_' + sha(stable([VERSION, identity, i, piece]))[:40] for i, piece in enumerate(pieces, 1)]
     out = []
@@ -260,6 +280,7 @@ def emitted_parts(row, meta, text, identity):
 
 
 def add_record(stage, source_side, item, output_rows, edits, external, action):
+    """Add record."""
     return {'side': source_side, 'source_file': item['file'], 'source_line': item['line'],
             'source_id': item['row']['id'], 'source_row_sha256': sha(stable(item['row'])),
             'output_ids': [r['id'] for r in output_rows], 'link_edits': edits,
@@ -267,6 +288,7 @@ def add_record(stage, source_side, item, output_rows, edits, external, action):
 
 
 def save_rows(stage, rows):
+    """Save rows."""
     by_doc = collections.defaultdict(list)
     for row in rows:
         by_doc[row['metadata']['source_file']].append(row)
@@ -276,6 +298,7 @@ def save_rows(stage, rows):
 
 
 def finish(stage, report, rows):
+    """Finish."""
     save_rows(stage, rows)
     report.update(schema_version=VERSION, chunks=len(rows), documents=len({r['metadata']['source_file'] for r in rows}),
                   database_write_performed=False, ready_for_final_scoring=False,
@@ -288,6 +311,7 @@ def finish(stage, report, rows):
 
 
 def publish(output, inputs, builder):
+    """Publish."""
     output = output.resolve()
     for root in inputs:
         root = root.resolve()
@@ -304,6 +328,7 @@ def publish(output, inputs, builder):
 
 
 def convert(input_root, v2_root, output, chapters=None, mapping=None):
+    """Convert."""
     old, ref = read_rows(input_root), read_rows(v2_root)
     docs, scopes = document_index(ref)
     mapping = mapping or {}
@@ -325,6 +350,7 @@ def convert(input_root, v2_root, output, chapters=None, mapping=None):
         require(doc in known_docs, f'Документа из карты нет в V2: {doc}')
         resolved[item['row']['id']] = doc
     def build(stage):
+        """Build."""
         snapshot(old, input_root, stage, 'v0')
         rows, records, warnings = [], [], []
         for item in old:
@@ -345,6 +371,7 @@ def convert(input_root, v2_root, output, chapters=None, mapping=None):
 
 
 def group_rows(rows):
+    """Group rows."""
     groups = collections.OrderedDict()
     for item in rows:
         meta = item['row']['metadata']
@@ -366,6 +393,7 @@ def group_rows(rows):
 
 
 def merge(v0_root, v2_root, output, apply=False, prefer_v0=None, prefer_v2=False):
+    """Merge."""
     require(not (prefer_v0 and prefer_v2), 'Выберите одну политику приоритета')
     require(not apply or prefer_v0 or prefer_v2, '--apply требует явного --prefer-v0-chapters или --prefer-v2')
     # The importer audit must be intact before a converted corpus may be merged.
@@ -404,6 +432,7 @@ def merge(v0_root, v2_root, output, apply=False, prefer_v0=None, prefer_v2=False
         else:
             selections.append((key, 'v0', group, 'v0_only_requires_review'))
     def build(stage):
+        """Build."""
         snapshot(old, v0_root, stage, 'v0', include_prior_audit=True)
         snapshot(new, v2_root, stage, 'v2')
         write_json(stage / '_audit' / 'conflicts.json', conflicts)
@@ -449,6 +478,7 @@ def merge(v0_root, v2_root, output, apply=False, prefer_v0=None, prefer_v2=False
 
 
 def check(root):
+    """Check."""
     root = Path(root).resolve()
     report = read_json(root / '_audit' / 'report.json')
     expected = report.pop('report_body_sha256')
@@ -503,6 +533,7 @@ def check(root):
 
 
 def main(command=None):
+    """Точка входа CLI."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--project-root', default=str(Path(__file__).resolve().parents[2]))
     if command is None:

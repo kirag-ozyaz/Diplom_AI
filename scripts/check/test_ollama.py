@@ -17,6 +17,7 @@ from src.rag.ollama_client import OllamaClient
 
 
 def main() -> None:
+    """Точка входа CLI."""
     cfg = load_runtime_config()
     ollama_cfg = cfg.get("ollama") or {}
     client = OllamaClient(runtime_cfg=cfg)

@@ -11,6 +11,7 @@ from gen_common import (V2, ROOT, PUE_SYSTEM, now, run_dir, in_root, sha256_file
 
 
 def main():
+    """Точка входа CLI."""
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--input', required=True, help='retrieval.json опыта (путь от корня проекта)')
     p.add_argument('--questions', default='V2/data/rag_eval_questions/eval_questions_split.json')

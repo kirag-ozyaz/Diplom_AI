@@ -1,3 +1,4 @@
+"""Разбиение Markdown ПУЭ на JSONL-чанки с metadata (Document, Clause и иерархия заголовков)."""
 import sys
 import json
 import re
@@ -307,6 +308,7 @@ def copy_images_from_markdown(md_path: Path, output_dir: Path, content: str) -> 
 
 
 def generate_chunked_file(md_path, output_dir):
+    """Generate chunked file."""
     md_path = Path(md_path).resolve()
 
     if md_path.suffix.lower() != '.md':
